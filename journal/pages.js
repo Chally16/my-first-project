@@ -16,6 +16,7 @@ const ring = (x, y, r = 1.45) => `<circle cx="${x}" cy="${y}" r="${r}" fill="non
 const rules = (x, y1, y2) => { let s = ''; for (let y = y1; y <= y2 + .01; y += RULE) s += hline(x, x + CW, y); return s; };
 const dots = (x, y1, y2) => { let s = ''; for (let y = y1; y <= y2 + .01; y += 5)
   s += `<line x1="${x}" x2="${x + CW + .01}" y1="${y}" y2="${y}" stroke="#a3978e" stroke-width=".42" stroke-linecap="round" stroke-dasharray="0 5"/>`; return s; };
+const mood = (x, y) => [0, 1, 2, 3, 4].map(i => ring(+(x + i * 3.6).toFixed(2), y, 1.3)).join('');
 const title = (x, s, sub) => text(x, 26, s, 9.5) + (sub ? text(x, 35, sub, 4.7, { i: 1, fill: ACCENT }) : '');
 const label = (x, y, s) => text(x, y, s, 4.7, { i: 1, fill: ACCENT });
 // Evenly stacked "heading + ruled lines" blocks that end on the bottom rule.
@@ -24,11 +25,18 @@ const blocks = (x, names, n, bottom = BOTTOM) => names.map((name, i) => {
   return label(x, last - n * RULE + 1.5, name) + rules(x, last - (n - 1) * RULE, last);
 }).join('');
 
-const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-// Sundays, plus the last day of the year, carry a reflection prompt.
-const prompted = [];
-for (let d = utc(0, 1); d <= utc(11, 31); d = new Date(+d + DAY)) if (dow(d) === 6 || +d === +utc(11, 31)) prompted.push(+d);
-const promptFor = d => PROMPTS[prompted.indexOf(+d)] || '';
+const SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+// Monday-to-Sunday weeks touching the year. A week belongs to the month of its Thursday.
+function weeks() {
+  const out = [];
+  for (let d = new Date(utc(0, 1) - dow(utc(0, 1)) * DAY); d <= utc(11, 31); d = new Date(+d + 7 * DAY)) {
+    const days = SHORT.map((_, i) => new Date(+d + i * DAY)), end = days[6], thu = days[3];
+    const a = d.getUTCDate(), b = end.getUTCDate(), ma = MONTHS[d.getUTCMonth()], mb = MONTHS[end.getUTCMonth()];
+    out.push({ days, month: thu.getUTCFullYear() < YEAR ? 0 : thu.getUTCMonth(), name: ma === mb ? `${a}–${b} ${mb}` : `${a} ${ma} – ${b} ${mb}` });
+  }
+  return out;
+}
 
 function calendar(m, x, y, cw, rh, size, head) {
   let s = DAYS.map((d, i) => text(x + cw * (i + .5), y, d, head, { a: 'middle', fill: i > 4 ? ACCENT : SOFT })).join('');
@@ -56,46 +64,65 @@ function build() {
     return text(cx + .9, cy, name, 4.7, { i: 1, fill: ACCENT }) + calendar(m, cx, cy + 6, 5, 4.1, 3.1, 2.8);
   }).join(''));
   add('lookback', x => title(x, 'Looking back at 2026') + blocks(x, ['Moments I want to remember', 'What I learned', 'What I’m leaving behind', 'What I’m bringing with me'], 4));
-  const goal = (x, k, top) => text(x, top, k, 15, { fill: ACCENT }) + hline(x + 12, x + CW, top)
-    + ['Why it matters', 'First step', 'I’ll know it’s done when'].map((l, i) => label(x, top + 14 + i * 19, l) + hline(x + 45, x + CW, top + 14 + i * 19) + hline(x, x + CW, top + 21 + i * 19)).join('');
-  add('goals', x => title(x, 'Goals for the year') + goal(x, 1, 45) + goal(x, 2, 126));
-  add('goals', x => goal(x, 3, 45) + goal(x, 4, 126));
+  add('vision', x => title(x, 'The life I want') + blocks(x, ['Who I want to be', 'What I want to change', 'What I’m done with', 'What a good ordinary day looks like'], 4));
+  add('vision', x => title(x, 'Goals for the year') + [1, 2, 3].map(k => { const t = 45 + (k - 1) * 52.5;
+    return text(x, t, k, 13, { fill: ACCENT }) + hline(x + 12, x + CW, t) + label(x, t + 12.5, 'Why it matters') + hline(x + 30, x + CW, t + 14) + hline(x, x + CW, t + 21)
+      + label(x, t + 26.5, 'First step') + hline(x + 30, x + CW, t + 28) + hline(x, x + CW, t + 35); }).join(''));
 
+  const wk = weeks();
   MONTHS.forEach((name, m) => {
     add('month', x => text(name[0] === 'J' ? x + 3 : x - 1, 42, name, 25, { fill: ACCENT }) + calendar(m, x, 60, CW / 7, 11, 6, 4.2)
-      + label(x, 151.5, 'This month I want to') + rules(x, 164, BOTTOM), '', { month: m });
-    add('habits', x => {
-      let s = text(x, 26, 'Habits', 6.2, { i: 1, fill: ACCENT }); const cx = i => x + 19 + 12 * (i + .5), rh = 4.7, y0 = 42;
-      for (let i = 0; i <= 8; i++) s += `<line x1="${x + 19 + 12 * i}" x2="${x + 19 + 12 * i}" y1="14" y2="40" stroke="${LINE}" stroke-width=".2"/>`;
-      for (let d = 1; d <= len(m); d++) { const y = +(y0 + rh * (d - .5)).toFixed(2), w = dow(utc(m, d)), f = w > 4 ? ACCENT : INK;
-        s += text(x + 6, y + 1.2, d, 3.9, { a: 'end', fill: f }) + text(x + 11, y + 1.2, DAYS[w], 3.3, { a: 'middle', fill: w > 4 ? ACCENT : SOFT });
-        for (let i = 0; i < 8; i++) s += ring(cx(i), y);
-        if (w === 6 && d < len(m)) s += hline(x, x + CW, +(y0 + rh * d).toFixed(2)); }
+      + label(x, 151.5, 'Looking forward to') + rules(x, 164, BOTTOM));
+    add('change', x => {
+      // Left: three daily habits. Right: the plan for the month's one change.
+      let s = text(x, 26, 'Habits', 6.2, { i: 1, fill: ACCENT });
+      const rh = 4.7, y0 = 42, hw = 53;
+      for (let i = 0; i < 4; i++) s += `<line x1="${x + 20 + 11 * i}" x2="${x + 20 + 11 * i}" y1="14" y2="40" stroke="${LINE}" stroke-width=".2"/>`;
+      for (let d = 1; d <= len(m); d++) { const y = +(y0 + rh * (d - .5)).toFixed(2), w = dow(utc(m, d)), we = w > 4;
+        s += text(x + 6, y + 1.2, d, 3.9, { a: 'end', fill: we ? ACCENT : INK }) + text(x + 11, y + 1.2, DAYS[w], 3.3, { a: 'middle', fill: we ? ACCENT : SOFT });
+        for (let i = 0; i < 3; i++) s += ring(x + 25.5 + 11 * i, y);
+        if (w === 6 && d < len(m)) s += hline(x, x + hw, +(y0 + rh * d).toFixed(2)); }
+      const rx = x + 63;
+      s += text(rx, 26, 'One change this month', 5.6, { i: 1, fill: ACCENT });
+      s += [38, 45, 52].map(y => hline(rx, x + CW, y)).join('');
+      ['Why it matters', 'First step', 'When it gets hard, I’ll', 'I’ll know it’s working when'].forEach((l, i) => { const t = 66 + i * 31.5;
+        s += label(rx, t - 1, l); for (let k = 1; k <= 3; k++) s += hline(rx, x + CW, t + k * 7); });
       return s;
-    }, name, { month: m });
-    for (let k = 1; k <= len(m); k++) { const d = utc(m, k), w = dow(d), nx = x => x + (k > 9 ? 18 : 10.5);
-      add('day', x => text(x - .5, 28, k, 17, { fill: ACCENT }) + text(nx(x), 28, WEEKDAYS[w], 7.4)
-        + (promptFor(d) && label(x, 38, promptFor(d))) + rules(x, 45, 164)
-        + label(x, 176.5, 'Grateful for') + hline(x + 25, x + CW, 178) + hline(x, x + CW, BOTTOM), name, { date: d.toISOString().slice(0, 10), prompt: promptFor(d) }); }
-    // One or two dotted pages, so the ideas and review pages always face each other.
-    for (let i = 0; i < (len(m) % 2 ? 1 : 2); i++)
-      add('thoughts', x => text(x, 26, 'Thoughts & ideas', 6.2, { i: 1, fill: ACCENT }) + dots(x, 35, BOTTOM), name);
-    add('ideas', x => title(x, 'Ideas worth keeping') + [0, 1, 2].map(i => { const t = 45 + i * 49;
-      return text(x, t, i + 1, 9.5, { fill: ACCENT }) + hline(x + 8, x + CW, t) + rules(x, t + 7, t + 28) + label(x, t + 35, 'Next step') + hline(x + 20, x + CW, t + 35); }).join(''), name);
-    add('review', x => title(x, `${name} in review`) + blocks(x, ['What went well', 'What was hard', 'What I learned', m < 11 ? `What I’m taking into ${MONTHS[m + 1]}` : 'What I’m taking into the new year'], 4), name);
+    }, name);
+    wk.filter(w => w.month === m).forEach(w => {
+      const prompt = PROMPTS[wk.indexOf(w)];
+      add('week', x => title(x, w.name, 'What’s worth remembering?')
+        + text(x + CW - 25.5, 35, 'Mood: low', 3.6, { i: 1, a: 'end', fill: SOFT }) + mood(x + CW - 23, 34) + text(x + CW, 35, 'high', 3.6, { i: 1, a: 'end', fill: SOFT })
+        + w.days.map((d, i) => { const t = 45 + i * 21, c = i > 4 ? ACCENT : INK;
+          return text(x, t + 5, d.getUTCDate(), 8.5, { fill: c }) + text(x + 10, t + 5, SHORT[i], 4.7, { i: 1, fill: i > 4 ? ACCENT : SOFT }) + mood(x + 1.3, t + 10.5)
+            + hline(x + 24, x + CW, t + 5) + hline(x + 24, x + CW, t + 12); }).join(''), name, { week: w });
+      add('reflect', x => { let k = 0, s = text(x, 26, 'The week in total', 6.2, { i: 1, fill: ACCENT });
+        for (const [l, n] of [['What mattered', 4], ['What I learned', 2], ['Grateful for', 2], ['Did I move towards my change?', 2], ['One thing I’ll do next week', 1], [prompt, 5]]) {
+          s += label(x, 38 + 7 * k - 1, l); for (let i = 1; i <= n; i++) s += hline(x, x + CW, 38 + 7 * (k + i)); k += n + 1; }
+        return s; }, name, { prompt });
+      add('thoughts', x => text(x, 26, 'Thoughts', 6.2, { i: 1, fill: ACCENT }) + rules(x, 38, BOTTOM), name);
+      add('ideasopen', x => text(x, 26, 'Ideas', 6.2, { i: 1, fill: ACCENT }) + dots(x, 35, BOTTOM), name);
+    });
+    add('moments', x => title(x, `The best of ${name}`) + `<rect x="${x}" y="36" width="${CW}" height="78" fill="none" stroke="${LINE}" stroke-width=".2"/>`
+      + label(x + 4, 109.5, 'Photo, ticket or sketch') + rules(x, 129, BOTTOM), name);
+    add('review', x => title(x, `${name} in review`) + blocks(x, ['What went well', 'What was hard', 'What changed because of my one change', m < 11 ? `What I’m taking into ${MONTHS[m + 1]}` : 'What I’m taking into the new year'], 4), name);
     if (m % 3 === 2) {
       const q = `${MONTHS[m - 2]} to ${name}`;
-      add('quarter', x => title(x, q, 'How the goals are going') + [1, 2, 3, 4].map(k => { const t = 52 + (k - 1) * 35;
-        return text(x, t, k, 9.5, { fill: ACCENT }) + hline(x + 8, x + 76, t) + [0, 1, 2, 3, 4].map(i => ring(x + 86 + i * 6.8, t - 1.8, 1.9)).join('') + rules(x, t + 7, t + 21); }).join(''), q);
-      add('quarter', x => blocks(x, ['Keep doing', 'Do differently', 'Stop', m < 11 ? 'Focus for the next three months' : 'Focus for the start of 2028'], 4), q);
+      add('quarter', x => title(x, q, 'Reread the last three months. Did each change stick?') + [0, 1, 2].map(k => { const t = 52 + k * 49;
+        return label(x, t, MONTHS[m - 2 + k]) + hline(x + 24, x + CW, t)
+          + ['Keep', 'Adjust', 'Drop'].map((l, i) => ring(x + 26 + i * 24, t + 7.7, 1.6) + text(x + 30 + i * 24, t + 9, l, 4.4)).join('') + rules(x, t + 18, t + 32); }).join(''), q);
+      add('quarter', x => title(x, 'Where I am now') + blocks(x, ['How I’m different from three months ago', 'How the year’s goals are going', 'What I need to stop', m < 11 ? 'Focus for the next three months' : 'Focus for the start of 2028'], 4), q);
     }
   });
-  add('yearreview', x => title(x, 'The year in review') + blocks(x, ['The best of it', 'The hardest part', 'What changed in me', 'People who mattered'], 4), 'Year in review');
+  add('yearreview', x => title(x, 'The year in review') + blocks(x, ['What I’ll remember', 'The hardest part', 'How my life has changed', 'People who mattered'], 4), 'Year in review');
   add('yearreview', x => label(x, 26, 'A letter to myself, to open at the end of 2028') + rules(x, 38, BOTTOM), 'Year in review');
+  for (const l of ['Books', 'Films & shows', 'Places', 'People', 'Words worth keeping', 'Things to try']) add('list', x => title(x, l) + rules(x, 38, BOTTOM), 'Lists');
+  for (let g = 0; g < 4; g++) add('keepers', x => (g ? '' : title(x, 'Ideas worth keeping')) + [0, 1, 2].map(i => { const t = 45 + i * 49;
+    return text(x, t, g * 3 + i + 1, 9.5, { fill: ACCENT }) + hline(x + 11, x + CW, t) + rules(x, t + 7, t + 28) + label(x, t + 34, 'Next step') + hline(x + 20, x + CW, t + 35); }).join(''), 'Ideas worth keeping');
   for (let i = 0; i < 2; i++) add('index', x => (i ? '' : title(x, 'Pages to return to')) + label(x, 37, 'Page') + label(x + 18, 37, 'What’s there') + rules(x, 45, BOTTOM)
     + `<line x1="${x + 14}" x2="${x + 14}" y1="33" y2="${BOTTOM}" stroke="${LINE}" stroke-width=".2"/>`);
   while (pages.length % 16 !== 15) add('notes', x => rules(x, 24, BOTTOM));
   add('back', () => text(W / 2, 108, YEAR, 9.5, { a: 'middle', fill: ACCENT }), null);
   return pages;
 }
-module.exports = { build, W, H, INNER, OUTER, CW, YEAR, MONTHS };
+module.exports = { build, weeks, W, H, INNER, OUTER, CW, YEAR, MONTHS };

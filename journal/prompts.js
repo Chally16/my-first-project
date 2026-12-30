@@ -1,4 +1,4 @@
-// One per Sunday, in order, with the last on 31 December.
+// One per week, in order. 53 weeks touch 2027.
 module.exports = [
   'What do I want more of this year?',
   'What am I carrying that I could put down?',
