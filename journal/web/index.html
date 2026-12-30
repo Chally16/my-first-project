@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>2027 journal editor</title>
+<meta name="claude:search" content="A page-by-page preview and editor for a printable 2027 A5 journal. Flip through spreads, reword any heading or prompt, change the accent colour, line styles and sections, and leave notes on pages. White journal pages on a dusty rose desk with a plum side panel. Also a planner proofing or layout review tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:G;src:url(fonts/garamond.woff2)}
+@font-face{font-family:G;font-style:italic;src:url(fonts/garamond-italic.woff2)}
+:root{color-scheme:light dark;--desk:light-dark(#e6cdc8,#2c1922);--panel:light-dark(#fff,#1b0f15);--ink:light-dark(#2b1822,#f3e6ea);--soft:light-dark(#6d5560,#b99fab);--rule:light-dark(#dccbd1,#47303b);--act:light-dark(#5f2140,#f0a9c4);--on:light-dark(#fff,#2b1822);--tint:light-dark(#f6ecef,#2c1922)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 372px}
+header{grid-column:1/-1;background:var(--panel);display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:8px 16px}
+h1{font:400 27px/1.1 G,Georgia,serif;margin:0}
+header p{margin:0;color:var(--soft);font-size:14px}#state{margin-left:auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--tint);padding:0 14px;cursor:pointer;font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--act);color:var(--on)}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+select,input[type=text],textarea{width:100%;font-size:16px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:10px;min-height:44px}
+textarea{resize:vertical;min-height:88px;display:block}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#reel{overflow-x:auto;overflow-y:hidden;display:flex;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-4px}
+#reel::-webkit-scrollbar{display:none}
+.view{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;align-items:center;padding:20px 16px 8px}
+.view svg{height:100%;width:auto;max-width:50%;aspect-ratio:148/210;background:#fff;box-shadow:0 2px 10px #0003}
+.one .view svg{max-width:100%}
+@supports(height:1cqh){.view{container-type:size}.view svg{height:min(100cqh,50cqw*210/148);max-width:none}.one .view svg{height:min(100cqh,100cqw*210/148)}}
+svg text{font-family:G,Georgia,serif}svg text[data-k]{cursor:pointer}svg text[data-k]:hover{text-decoration:underline;text-decoration-thickness:.25px}
+svg text.hit{fill:#c2185b}
+nav{display:flex;gap:8px;padding:8px 16px 14px;max-width:640px;width:100%;margin:auto}
+nav button{background:var(--panel);flex:none}
+aside{background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid var(--rule)}
+[role=tablist]{display:flex;padding:0 12px;border-bottom:1px solid var(--rule)}
+[role=tab]{flex:1;background:none;border-radius:0;border-bottom:3px solid transparent;padding:0 4px}
+[role=tab][aria-selected=true]{border-color:var(--act);color:var(--act)}
+[role=tabpanel]{overflow-y:auto;padding:16px}
+fieldset{border:0;margin:0 0 24px;padding:0}
+h2,legend{font-size:16px;font-weight:600;margin:0 0 10px;padding:0}
+.f{display:block;margin-bottom:12px}.f small{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:13px;margin-bottom:4px}
+.f button{min-height:0;background:none;padding:0;color:var(--act);font-size:13px}
+.bad{color:light-dark(#b3123f,#ff9ab5)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{position:relative;flex:1;text-align:center;background:var(--tint);border-radius:8px;padding:10px 6px;min-height:44px;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--act);color:var(--on)}.seg label:has(:focus-visible){outline:2px solid var(--act);outline-offset:2px}
+.sw label{background:var(--c);flex:0 0 44px;padding:0}.sw label:has(:checked){background:var(--c);box-shadow:inset 0 0 0 3px var(--panel),0 0 0 2px var(--act)}
+.sw input[type=color]{position:static;opacity:1;width:44px;height:44px;padding:0;border:0;background:none}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:20px;height:20px;accent-color:var(--act);flex:none}.ck span:last-child{margin-left:auto;color:var(--soft);font-size:14px}
+.note{border-top:1px solid var(--rule);padding:12px 0}.note p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.note.done p{text-decoration:line-through;color:var(--soft)}
+.note div{display:flex;gap:6px;flex-wrap:wrap}.note button{font-size:14px;padding:0 10px}
+.hint{color:var(--soft);font-size:14px;margin:8px 0 0}
+@media(max-width:860px){html,body{height:auto}body{display:block}main{height:min(74vh,150vw);min-height:380px}aside{display:block;border:0}[role=tabpanel]{max-width:640px;margin:auto}#state{margin-left:0}[role=tablist]{position:sticky;top:0;background:var(--panel);z-index:1}}
+</style></head><body>
+<header><h1>2027 journal</h1><p id="count"></p><p id="state" role="status">Loading your changes…</p><button id="undo" disabled>Undo</button></header>
+<main><div id="reel" tabindex="0" aria-label="Journal pages"></div>
+<nav><button id="prev" aria-label="Previous pages">Back</button><select id="jump" aria-label="Go to page"></select><button id="next" aria-label="Next pages">Next</button></nav></main>
+<aside><div role="tablist"><button role="tab" id="t-words" aria-controls="p-words">Words</button><button role="tab" id="t-design" aria-controls="p-design">Design</button><button role="tab" id="t-notes" aria-controls="p-notes">Notes</button></div>
+<div role="tabpanel" id="p-words" aria-labelledby="t-words"></div>
+<div role="tabpanel" id="p-design" aria-labelledby="t-design" hidden></div>
+<div role="tabpanel" id="p-notes" aria-labelledby="t-notes" hidden>
+<label class="f">Note on<select id="notefor"></select></label><textarea id="draft" aria-label="Your note" placeholder="What would you change here?"></textarea><button id="addnote" class="go" style="margin:8px 0 20px">Add note</button><div id="notes"></div></div></aside>
+<script src="prompts.js"></script><script src="pages.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), J = self.Journal, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const NAMES = { cover: 'Cover', year: 'Year calendar', lookback: 'Looking back', vision: 'Life and goals', month: 'Month opener', change: 'Habits and one change', week: 'Week: remember', reflect: 'Week in total', thoughts: 'Thoughts', ideasopen: 'Ideas', moments: 'Best of the month', review: 'Month review', quarter: 'Quarter review', now: 'Where I am now', yearreview: 'Year in review', list: 'Lists', keepers: 'Ideas worth keeping', index: 'Pages to return to', notes: 'Spare lined pages', back: 'Back cover' };
+let set = { ...J.DEFAULTS }, pages = J.build(set), views = [], one = false, cur = 'cover-1', idx = 0, undo = [], tab = 'words', notes = [], db = null, ready = false, lastEdit = '';
+const page = id => pages.find(p => p.id === id);
+const shown = () => views[idx] || [];
+const say = (t, bad) => { $('state').textContent = t; $('state').className = bad ? 'bad' : ''; };
+
+// ---- pages
+const fill = () => { [...$('reel').children].forEach((el, i) => {
+  const near = Math.abs(i - idx) < 3; if (!near) { if (el.firstChild) el.textContent = ''; return; }
+  const h = views[i].map(p => `<svg viewBox="0 0 148 210" role="img" aria-label="Page ${p.n}, ${NAMES[p.kind]}">${p.svg}</svg>`).join('');
+  if (el.h !== h || !el.firstChild) { el.innerHTML = h; el.h = h; } }); };
+const go = (id, smooth) => { const i = views.findIndex(v => v.some(p => p.id === id)); if (i < 0) return;
+  cur = id; idx = i; fill(); $('reel').scrollTo({ left: i * $('reel').clientWidth, behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' }); moved(); };
+const moved = () => { $('prev').disabled = !idx; $('next').disabled = idx >= views.length - 1; $('jump').value = shown()[0]?.id; if ($('jump').selectedIndex < 0) $('jump').value = cur;
+  try { localStorage.setItem('journal-page', cur); } catch {} drawWords(); drawNotes(); };
+const layout = () => { one = $('reel').clientWidth < 560; $('reel').className = one ? 'one' : '';
+  views = one ? pages.map(p => [p]) : [[pages[0]], ...Array.from({ length: pages.length / 2 - 1 }, (_, i) => pages.slice(2 * i + 1, 2 * i + 3)), [pages.at(-1)]];
+  if (!page(cur)) cur = shown()[0] && page(shown()[0].id) ? shown()[0].id : 'cover-1';
+  $('reel').innerHTML = '<div class="view"></div>'.repeat(views.length); go(cur); };
+const jumps = () => { const seen = new Set(), opt = (p, t) => `<option value="${p.id}">${esc(t)}</option>`;
+  const first = pages.filter(p => !seen.has(p.kind) && seen.add(p.kind)).map(p => opt(p, `${NAMES[p.kind]}, p. ${p.n}`)).join('');
+  let h = `<optgroup label="One of each page">${first}</optgroup>`, g = '';
+  pages.forEach(p => { const m = p.kind === 'month' ? J.MONTHS[p.id.split('-')[1] - 1] : p.kind === 'cover' ? 'Start' : p.kind === 'yearreview' && p.id.endsWith('-1') ? 'End' : '';
+    if (m) { h += (g && '</optgroup>') + `<optgroup label="${m}">`; g = 1; } h += opt(p, `p. ${p.n}  ${p.week ? p.week.name : NAMES[p.kind]}`); });
+  $('jump').innerHTML = h + '</optgroup>'; $('jump').value = cur; };
+const rebuild = () => { const n = pages.length, ids = pages.map(p => p.id).join(); pages = J.build(set);
+  if (ids !== pages.map(p => p.id).join()) { layout(); jumps(); }
+  else { views = views.map(v => v.map(p => pages[p.n - 1])); fill(); }
+  $('count').textContent = `${pages.length} pages, ${pages.length / 4} A4 sheets`; checkFit(); };
+
+// ---- saving
+let dirty = false, busy = false, timer;
+const flush = async () => { clearTimeout(timer); if (busy || !dirty) return; if (!db) return say('Changes can’t be saved in this view', true);
+  busy = true; dirty = false; say('Saving…');
+  try { await db.doc('settings/main').set(JSON.parse(JSON.stringify(set))); if (!dirty) say('Saved'); }
+  catch { dirty = true; say('Not saved. Retrying…', true); timer = setTimeout(flush, 4000); }
+  busy = false; if (dirty && !$('state').className) flush(); };
+const change = (patch, tag = '') => { if (!ready) return; if (!tag || tag !== lastEdit) { undo.push(JSON.stringify(set)); if (undo.length > 100) undo.shift(); } lastEdit = tag;
+  set = { ...set, ...patch }; dirty = true; $('undo').disabled = false; rebuild(); clearTimeout(timer); timer = setTimeout(flush, 500); };
+$('undo').onclick = () => { if (!undo.length) return; set = JSON.parse(undo.pop()); lastEdit = ''; dirty = true; $('undo').disabled = !undo.length; rebuild(); drawWords(true); drawDesign(); flush(); };
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => document.hidden && flush());
+
+// ---- words
+let wordsFor = '';
+const setWord = (k, v, tpl) => { const w = set.words.filter(([a]) => a !== k); if (v !== tpl) w.push([k, v]); change({ words: w }, 'w' + k); };
+const field = k => { for (const p of shown()) { const f = p.fields.find(f => f.k === k); if (f) return f; } };
+const drawWords = force => { const sig = shown().map(p => p.id).join() + ready; if (sig === wordsFor && !force) return; wordsFor = sig;
+  let n = 0; $('p-words').innerHTML = shown().map(p => `<fieldset ${ready ? '' : 'disabled'}><legend>Page ${p.n}: ${NAMES[p.kind]}</legend>` + (p.fields.map(f => {
+    const many = pages.filter(q => q.fields.some(g => g.k === f.k)).length, id = 'w' + n++;
+    return `<div class="f"><small><label for="${id}">${f.k.startsWith('prompt|') ? 'This week’s prompt' : many > 1 ? `On ${many} pages` : 'This page only'}</label><span class="bad"></span><button type="button" data-r="${esc(f.k)}" ${f.raw === f.tpl ? 'hidden' : ''}>Reset</button></small><input type="text" maxlength="120" id="${id}" data-k="${esc(f.k)}" value="${esc(f.raw)}"></div>`; }).join('') || '<p class="hint">No wording on this page.</p>') + '</fieldset>').join(''); checkFit(); };
+$('p-words').oninput = e => { const k = e.target.dataset.k; if (k) { setWord(k, e.target.value, field(k).tpl); e.target.closest('.f').querySelector('button').hidden = e.target.value === field(k).tpl; } };
+$('p-words').onclick = e => { const k = e.target.dataset.r; if (k) { const t = field(k).tpl; setWord(k, t, t); drawWords(true); } };
+const checkFit = () => { const el = $('reel').children[idx]; if (!el) return; const long = new Set();
+  el.querySelectorAll('svg').forEach((s, i) => { const p = shown()[i]; s.querySelectorAll('text[data-k]').forEach(t => { const b = t.getBBox(); if (b.x + b.width > p.x + 115.5 || b.x < p.x - 2.5) long.add(t.dataset.k); }); });
+  $('p-words').querySelectorAll('input').forEach(i => { i.closest('.f').querySelector('.bad').textContent = long.has(i.dataset.k) ? 'Too long for the page' : ''; }); };
+$('reel').onclick = e => { const k = e.target.closest?.('text[data-k]')?.dataset.k; if (!k) return; show('words'); const i = [...$('p-words').querySelectorAll('input')].find(i => i.dataset.k === k); i?.focus(); i?.select(); };
+$('p-words').onfocusin = $('p-words').onfocusout = e => $('reel').querySelectorAll('text[data-k]').forEach(t => t.classList.toggle('hit', e.type === 'focusin' && t.dataset.k === e.target.dataset.k));
+
+// ---- design
+const radios = (key, label, opts) => `<fieldset ${ready ? '' : 'disabled'}><legend>${label}</legend><div class="seg">${opts.map(([v, t]) => `<label><input type="radio" name="${key}" id="${key}-${v}" value="${v}" ${set[key] === v ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>`;
+const COLORS = [['#94452f', 'Rust'], ['#8a2f4b', 'Berry'], ['#2f5d50', 'Pine'], ['#2c4f7c', 'Ink blue'], ['#8a6414', 'Ochre'], ['#2b2522', 'Black']], PAPER = [['lined', 'Lined'], ['dotted', 'Dotted'], ['blank', 'Blank']];
+const PARTS = [['think', 'Thoughts and ideas, weekly', 106], ['monthEnd', 'Best of the month and review', 24], ['quarter', 'Quarter reviews', 8], ['lists', 'Lists', 6], ['keepers', 'Ideas worth keeping', 4], ['index', 'Pages to return to', 2]];
+const check = (k, t, n) => `<label class="ck"><input type="checkbox" id="c-${k}" name="${k}" ${set[k] ? 'checked' : ''}><span>${t}</span><span>${n ? n + ' pages' : ''}</span></label>`;
+const drawDesign = () => { $('p-design').innerHTML = `<fieldset ${ready ? '' : 'disabled'}><legend>Accent colour</legend><div class="seg sw">${COLORS.map(([c, n], i) => `<label style="--c:${c}" title="${n}"><input type="radio" name="accent" id="ac-${i}" value="${c}" aria-label="${n}" ${set.accent === c ? 'checked' : ''}></label>`).join('')}<input type="color" id="ac-own" name="accent" aria-label="Your own colour" value="${/^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#94452f'}"></div></fieldset>`
+  + radios('dayLines', 'Lines for each day', [[1, 'One'], [2, 'Two'], [3, 'Three']]) + radios('thoughts', 'Thoughts pages', PAPER) + radios('ideas', 'Ideas pages', PAPER) + radios('spacing', 'Line spacing on full pages', [[6, '6 mm'], [7, '7 mm'], [8, '8 mm']])
+  + `<fieldset ${ready ? '' : 'disabled'}><legend>Include</legend>${check('mood', 'Daily mood scale')}${PARTS.map(p => check(...p)).join('')}<p class="hint">Spare lined pages fill the last booklet.</p></fieldset>`; };
+$('p-design').oninput = e => { const { name, type, value, checked } = e.target; change({ [name]: type === 'checkbox' ? checked : /^\d+$/.test(value) ? +value : value }, type === 'color' ? 'color' : '');
+  if (name === 'accent') document.querySelectorAll('.sw input').forEach(i => i.type === 'radio' ? i.checked = i.value === value : i.value = value); };
+
+// ---- notes
+const drawNotes = () => { const ids = shown().map(p => p.id + p.n).join(); if ($('notefor').ids !== ids) { $('notefor').ids = ids; $('notefor').innerHTML = shown().map(p => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>Page ${p.n}: ${NAMES[p.kind]}</option>`).join(''); } $('addnote').disabled = !db;
+  const open = notes.filter(n => !n.done).length; $('t-notes').textContent = open ? `Notes (${open})` : 'Notes';
+  $('notes').innerHTML = [...notes].sort((a, b) => !!a.done - !!b.done || b.at - a.at).map(n => { const q = page(n.page); return `<div class="note ${n.done ? 'done' : ''}"><p>${esc(n.text)}</p><div>${q ? `<button data-go="${esc(n.page)}">Page ${q.n}</button>` : ''}<button data-done="${esc(n.id)}">${n.done ? 'Reopen' : 'Done'}</button><button data-del="${esc(n.id)}">Delete</button></div></div>`; }).join('') || '<p class="hint">No notes yet. Claude can read the ones you add.</p>'; };
+$('addnote').onclick = async () => { const text = $('draft').value.trim(); const p = page($('notefor').value); if (!text || !db || !p) return;
+  $('addnote').disabled = true; try { await db.doc('notes/n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).set({ text, page: p.id, label: `p. ${p.n} ${NAMES[p.kind]}`, at: Date.now(), done: false }); $('draft').value = ''; say('Note saved'); } catch { say('Note not saved. Try again.', true); } $('addnote').disabled = false; };
+$('notes').onclick = async e => { const d = e.target.dataset; if (d.go) return go(d.go, true); try { if (d.done) await db.doc('notes/' + d.done).update({ done: !notes.find(n => n.id === d.done).done }); if (d.del) await db.doc('notes/' + d.del).delete(); } catch { say('Note not changed. Try again.', true); } };
+
+// ---- moving around
+const show = t => { tab = t; for (const n of ['words', 'design', 'notes']) { $('t-' + n).setAttribute('aria-selected', n === t); $('p-' + n).hidden = n !== t; } };
+for (const n of ['words', 'design', 'notes']) $('t-' + n).onclick = () => show(n);
+const step = d => { const v = views[idx + d]; if (v) go(v[0].id, true); };
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('jump').onchange = e => go(e.target.value);
+addEventListener('keydown', e => { if (e.target.matches('input,textarea,select,[role=tab]')) return; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); } });
+let st; $('reel').onscroll = () => { clearTimeout(st); st = setTimeout(() => { const i = Math.round($('reel').scrollLeft / $('reel').clientWidth); if (i !== idx && views[i]) { idx = i; cur = views[i][0].id; fill(); moved(); } }, 120); };
+let w0 = 0; const ro = new ResizeObserver(() => { const w = $('reel').clientWidth; if (w && w !== w0) { w0 = w; layout(); } });
+
+const start = d => { try { cur = d.cur || localStorage.getItem('journal-page') || cur; } catch {} if (d.draft) $('draft').value = d.draft; if (d.tab) show(d.tab); if (w0) layout(); };
+show('words'); jumps(); rebuild(); drawDesign(); ro.observe($('reel'));
+self.claude?.hot?.snapshot?.(() => ({ cur, tab, draft: $('draft').value }));
+if (self.claude?.hot?.ready) self.claude.hot.ready(d => start(d || {})); else start(self.claude?.hot?.data || {});
+document.fonts?.ready.then(checkFit);
+
+const unlock = () => { if (ready) return; ready = true; drawWords(true); drawDesign(); };
+(async () => { const slow = setTimeout(() => ready || say('Still loading your changes…'), 10000);
+  try { db = await self.claude?.use?.('db') || null; } catch {}
+  if (!db) { clearTimeout(slow); say('Changes can’t be saved in this view', true); return unlock(); }
+  db.doc('settings/main').onSnapshot(s => { if (s.metadata?.fromCache && !s.exists) return; clearTimeout(slow);
+    if (!dirty && !busy && s.exists) { const next = { ...J.DEFAULTS, ...JSON.parse(JSON.stringify(s.data())) }; if (!Array.isArray(next.words)) next.words = [];
+      if (JSON.stringify(next) !== JSON.stringify(set)) { set = next; rebuild(); if (!$('p-words').contains(document.activeElement)) drawWords(true); drawDesign(); } }
+    if (s.metadata?.fromCache) return; if (!ready) say('Changes save as you go'); unlock(); }, () => { clearTimeout(slow); say('Couldn’t load your changes. Reload to try again.', true); });
+  db.collection('notes').onSnapshot(s => { notes = s.docs.map(d => ({ ...d.data(), id: d.id })); drawNotes(); }, () => say('Couldn’t load notes', true)); drawNotes(); })();
+}
+</script></body></html>

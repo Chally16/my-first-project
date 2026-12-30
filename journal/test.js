@@ -1,8 +1,8 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { PDFDocument } = require('pdf-lib');
-const { build, weeks } = require('./pages'), { cutStack, signatures } = require('./build'), prompts = require('./prompts');
+const { build, weeks } = require('./pages'), { settings, cutStack, signatures } = require('./build'), prompts = require('./prompts');
 (async () => {
-  const pages = build(), N = pages.length;
+  const pages = build(settings), N = pages.length;
   assert.equal(N % 16, 0);
   // Every date of 2027 appears once, in order, in Monday-to-Sunday weeks.
   const wk = pages.filter(p => p.kind === 'week').map(p => p.week);
@@ -12,6 +12,17 @@ const { build, weeks } = require('./pages'), { cutStack, signatures } = require(
     Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)));
   assert.equal(new Set(prompts).size, prompts.length);
   assert.deepEqual(pages.filter(p => p.prompt).map(p => p.prompt), prompts);
+  // Every combination of sections still opens spreads on the left and fills whole booklets.
+  const flags = ['think', 'monthEnd', 'quarter', 'lists', 'keepers', 'index'];
+  for (let b = 0; b < 1 << flags.length; b++) {
+    const ps = build(Object.fromEntries(flags.map((f, i) => [f, !!(b >> i & 1)])));
+    assert.equal(ps.length % 16, 0);
+    assert(ps.every(p => !['month', 'week', 'thoughts', 'moments', 'quarter'].includes(p.kind) || p.n % 2 === 0));
+  }
+  // Wording edits apply by page kind, templates fill in, markup is escaped.
+  const ed = build({ words: [['review|{month} in review', '<b>{month}</b>'], ['prompt|0', 'Hi']] });
+  assert(ed.find(p => p.kind === 'review').svg.includes('&lt;b&gt;January&lt;/b&gt;'));
+  assert(ed.find(p => p.kind === 'reflect').svg.includes('>Hi<'));
   // Nothing is ruled below the footer line or above the top margin.
   for (const p of pages) for (const [, y] of p.svg.matchAll(/ y1="([\d.]+)"/g)) assert(y >= 14 && y <= 185.1, `p${p.n} y=${y}`);
   // Spreads open on a left-hand page.

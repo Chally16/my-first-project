@@ -1,5 +1,5 @@
 // One per week, in order. 53 weeks touch 2027.
-module.exports = [
+(p => { if (typeof module !== 'undefined') module.exports = p; else self.JOURNAL_PROMPTS = p; })([
   'What do I want more of this year?',
   'What am I carrying that I could put down?',
   'When did I last lose track of time?',
@@ -53,4 +53,4 @@ module.exports = [
   'What moment from this year would I keep?',
   'What am I glad I let go of?',
   'How do I want to begin again?',
-];
+]);

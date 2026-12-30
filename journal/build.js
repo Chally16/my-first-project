@@ -2,6 +2,9 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { PDFDocument } = require('pdf-lib');
 const { build, W, H, INNER, OUTER, CW } = require('./pages');
+// Edits made in the web version, saved here as settings.json.
+const SETTINGS = path.join(__dirname, 'settings.json');
+const settings = fs.existsSync(SETTINGS) ? JSON.parse(fs.readFileSync(SETTINGS)) : {};
 const OUT = path.join(__dirname, 'pdf'), MM = 72 / 25.4;
 
 const face = style => { const f = fs.readFileSync(require.resolve(`@fontsource/eb-garamond/files/eb-garamond-latin-400-${style}.woff2`));
@@ -22,7 +25,7 @@ async function impose(bytes, sides, file) {
 }
 
 async function main() {
-  const pages = build();
+  const pages = build(settings);
   const html = `<!doctype html><meta charset=utf-8><title>2027 journal</title><style>${face('normal')}${face('italic')}
     @page{size:${W}mm ${H}mm;margin:0}body{margin:0}svg{display:block;width:${W}mm;height:${H}mm;break-after:page;break-inside:avoid}svg:last-child{break-after:auto}
     text{font-family:G;font-variant-numeric:oldstyle-nums}</style>` + pages.map(p => `<svg data-n="${p.n}" data-x="${p.x}" viewBox="0 0 ${W} ${H}">${p.svg}</svg>`).join('');
@@ -39,5 +42,5 @@ async function main() {
   await impose(bytes, signatures(pages.length), 'journal-2027-a4-folded-signatures.pdf');
   console.log(pages.length, 'pages');
 }
-module.exports = { cutStack, signatures };
+module.exports = { settings, cutStack, signatures };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
