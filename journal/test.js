@@ -1,20 +1,18 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { PDFDocument } = require('pdf-lib');
-const { build, weeks } = require('./pages'), { cutStack, signatures } = require('./build'), prompts = require('./prompts');
+const { build } = require('./pages'), { cutStack, signatures } = require('./build'), prompts = require('./prompts');
 (async () => {
-  const pages = build(), N = pages.length, wk = weeks();
+  const pages = build(), N = pages.length;
   assert.equal(N % 16, 0);
-  // Every date of 2027 is covered exactly once by consecutive Monday-to-Sunday weeks.
-  const seen = new Set();
-  for (const w of wk) { assert.equal(w.start.getUTCDay(), 1);
-    for (let i = 0; i < 7; i++) { const d = new Date(+w.start + i * 864e5).toISOString().slice(0, 10); if (d.startsWith('2027')) { assert(!seen.has(d)); seen.add(d); } } }
-  assert.equal(seen.size, 365);
-  assert.equal(prompts.length, wk.length); assert.equal(new Set(prompts).size, prompts.length);
-  assert.equal(pages.filter(p => p.kind === 'week').length, wk.length);
+  // Every date of 2027 has one page, in order.
+  const days = pages.filter(p => p.kind === 'day');
+  assert.deepEqual(days.map(p => p.date), Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)));
+  for (const p of days) assert(p.svg.includes(`>${new Date(p.date).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}<`), p.date);
+  // Every prompt is used once, in order.
+  assert.equal(new Set(prompts).size, prompts.length);
+  assert.deepEqual(days.map(p => p.prompt).filter(Boolean), prompts);
   // Spreads open on a left-hand page.
-  for (const p of pages) if (['week', 'month', 'ideas'].includes(p.kind)) assert.equal(p.n % 2, 0, `p${p.n}`);
-  // Known weekdays: 1 Jan 2027 is a Friday, 31 Dec 2027 a Friday.
-  assert.equal(new Date('2027-01-01').getUTCDay(), 5); assert.equal(wk[0].name, '28 December – 3 January');
+  for (const p of pages) if (['month', 'ideas'].includes(p.kind)) assert.equal(p.n % 2, 0, `p${p.n}`);
   // Imposition: each page once, and each leaf has consecutive pages back to back.
   for (const f of [cutStack, signatures]) { const s = f(N);
     assert.deepEqual(s.flat().sort((a, b) => a - b), pages.map(p => p.n));

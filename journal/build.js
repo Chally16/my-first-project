@@ -31,7 +31,7 @@ async function main() {
   const over = await page.evaluate(cw => [...document.querySelectorAll('svg')].flatMap(s => { const x = +s.dataset.x;
     return [...s.querySelectorAll('text')].filter(t => { const b = t.getBBox(); return b.x < x - 2.5 || b.x + b.width > x + cw + .5; }).map(t => `p${s.dataset.n}: ${t.textContent}`); }), CW);
   if (over.length) throw new Error('Text outside margins:\n' + over.join('\n'));
-  const bytes = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  const bytes = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: false });
   await browser.close();
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'journal-2027-a5.pdf'), bytes);

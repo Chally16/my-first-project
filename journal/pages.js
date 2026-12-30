@@ -24,17 +24,11 @@ const blocks = (x, names, n, bottom = BOTTOM) => names.map((name, i) => {
   return label(x, last - n * RULE + 1.5, name) + rules(x, last - (n - 1) * RULE, last);
 }).join('');
 
-function weeks() {
-  const out = [];
-  let d = new Date(utc(0, 1) - dow(utc(0, 1)) * DAY);
-  for (; d <= utc(11, 31); d = new Date(+d + 7 * DAY)) {
-    const end = new Date(+d + 6 * DAY), thu = new Date(+d + 3 * DAY);
-    const a = d.getUTCDate(), b = end.getUTCDate(), ma = MONTHS[d.getUTCMonth()], mb = MONTHS[end.getUTCMonth()];
-    out.push({ start: d, end, month: thu.getUTCFullYear() < YEAR ? 0 : thu.getUTCMonth(),
-      name: ma === mb ? `${a}–${b} ${mb}` : `${a} ${ma} – ${b} ${mb}` });
-  }
-  return out;
-}
+const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+// Sundays, plus the last day of the year, carry a reflection prompt.
+const prompted = [];
+for (let d = utc(0, 1); d <= utc(11, 31); d = new Date(+d + DAY)) if (dow(d) === 6 || +d === +utc(11, 31)) prompted.push(+d);
+const promptFor = d => PROMPTS[prompted.indexOf(+d)] || '';
 
 function calendar(m, x, y, cw, rh, size, head) {
   let s = DAYS.map((d, i) => text(x + cw * (i + .5), y, d, head, { a: 'middle', fill: i > 4 ? ACCENT : SOFT })).join('');
@@ -67,7 +61,6 @@ function build() {
   add('goals', x => title(x, 'Goals for the year') + goal(x, 1, 45) + goal(x, 2, 126));
   add('goals', x => goal(x, 3, 45) + goal(x, 4, 126));
 
-  const wk = weeks();
   MONTHS.forEach((name, m) => {
     add('month', x => text(name[0] === 'J' ? x + 3 : x - 1, 42, name, 25, { fill: ACCENT }) + calendar(m, x, 60, CW / 7, 11, 6, 4.2)
       + label(x, 151.5, 'This month I want to') + rules(x, 164, BOTTOM), '', { month: m });
@@ -80,11 +73,13 @@ function build() {
         if (w === 6 && d < len(m)) s += hline(x, x + CW, +(y0 + rh * d).toFixed(2)); }
       return s;
     }, name, { month: m });
-    wk.filter(w => w.month === m).forEach(w => {
-      const p = PROMPTS[wk.indexOf(w)];
-      add('week', x => title(x, w.name, p) + rules(x, 45, 150) + label(x, 162, 'Grateful for') + rules(x, 171, BOTTOM), name, { week: w });
+    for (let k = 1; k <= len(m); k++) { const d = utc(m, k), w = dow(d), nx = x => x + (k > 9 ? 18 : 10.5);
+      add('day', x => text(x - .5, 28, k, 17, { fill: ACCENT }) + text(nx(x), 28, WEEKDAYS[w], 7.4)
+        + (promptFor(d) && label(x, 38, promptFor(d))) + rules(x, 45, 164)
+        + label(x, 176.5, 'Grateful for') + hline(x + 25, x + CW, 178) + hline(x, x + CW, BOTTOM), name, { date: d.toISOString().slice(0, 10), prompt: promptFor(d) }); }
+    // One or two dotted pages, so the ideas and review pages always face each other.
+    for (let i = 0; i < (len(m) % 2 ? 1 : 2); i++)
       add('thoughts', x => text(x, 26, 'Thoughts & ideas', 6.2, { i: 1, fill: ACCENT }) + dots(x, 35, BOTTOM), name);
-    });
     add('ideas', x => title(x, 'Ideas worth keeping') + [0, 1, 2].map(i => { const t = 45 + i * 49;
       return text(x, t, i + 1, 9.5, { fill: ACCENT }) + hline(x + 8, x + CW, t) + rules(x, t + 7, t + 28) + label(x, t + 35, 'Next step') + hline(x + 20, x + CW, t + 35); }).join(''), name);
     add('review', x => title(x, `${name} in review`) + blocks(x, ['What went well', 'What was hard', 'What I learned', m < 11 ? `What I’m taking into ${MONTHS[m + 1]}` : 'What I’m taking into the new year'], 4), name);
@@ -103,4 +98,4 @@ function build() {
   add('back', () => text(W / 2, 108, YEAR, 9.5, { a: 'middle', fill: ACCENT }), null);
   return pages;
 }
-module.exports = { build, weeks, W, H, INNER, OUTER, CW, YEAR, MONTHS };
+module.exports = { build, W, H, INNER, OUTER, CW, YEAR, MONTHS };
