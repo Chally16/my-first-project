@@ -1,0 +1,39 @@
+// Example journal pages. The traced lines come from the STLs, through shapes.json.
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), Z = require('./shapes.json');
+const f64 = m => fs.readFileSync(require.resolve(m)).toString('base64');
+const ink = '#25282b', pen = '#27406b', [TE, OC, SA, SL] = ['#b4532f', '#d9a441', '#6f7f56', '#48697f'];
+const P = (d, o = '') => `<path d="${d}" ${o}/>`, C = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const W = (x, y, s, z = 6.6, o = '', gap = 7) => s.split('|').map((l, i) => `<text x="${x}" y="${y + i * gap}" font-size="${z}" ${o}>${l}</text>`).join(''), M = 'text-anchor="middle"';
+const mark = p => P(p.d, p.slot ? `fill="${ink}"` : `fill="none" stroke="${ink}" stroke-width=".5"`);
+const trace = (n, keep = () => true) => Z[n].pens.filter(keep).map(mark).join('');
+const plate = (n, c) => P(Z[n].plate, `fill="${c}" fill-rule="evenodd" filter="url(#s)"`) + P(Z[n].words, 'fill="#fff" fill-rule="evenodd"');
+// one bookmark shape, moved to x, y
+const near = (x, y, r) => Z.bookmark.pens.filter(p => Math.hypot(p.x - x, p.y - (210 - y)) < r), put = (ps, fx, fy, x, y) => `<g transform="translate(${x - fx} ${y - 210 + fy})">${ps.map(mark).join('')}</g>`;
+const icon = (i, x, y) => { const [a, b] = [[34, 140], [34, 128], [34, 116], [34, 104], [34, 92]][i]; return put(near(a, b, 5), a, b, x, y); }, tick = (x, y) => put(near(37.5, 17.5, 1), 37.5, 17.5, x, y) + '';
+const digit = (n, x, y) => { const a = n < 5 ? 12 : 22, b = 140 - 12 * (n % 5); return put(near(a, b, 4.6), a, b, x, y); };
+const page = (x, s) => { let d = ''; for (let j = 5; j < 210; j += 5) for (let i = 4; i < 148; i += 5) d += `<circle cx="${i}" cy="${j}" r=".25"/>`; return `<g transform="translate(${x} 18)"><rect width="148" height="210" fill="#fffdf6"/><g fill="#bdb8ae">${d}</g>${s}</g>`; };
+const spine = '<rect x="150" y="18" width="20" height="210" fill="url(#g)"/>';
+
+const wk = [['Back to work, but the light at 6am was|something else.', 3], ['The old bloke at the café knows everyone’s|name. Want to be more like that.', 4], ['Tom fixed my bike and wouldn’t take money.|Owe him one.', 4], ['Slipped over in front of the whole office.|Laughed till it hurt.', 5], ['Finished the thing I’d been dodging since|November. Took 40 minutes.', 4], ['Cold swim, hot chips, no phone.', 5], ['Tired but settled. Bit flat about tomorrow.', 3]];
+const mood = k => wk.slice(0, k).map(([, v], d) => Array.from({ length: v }, (_, i) => C(11.5 + 5 * i, 62.5 + 20 * d, 1.45, OC)).join('')).join('');
+const week = k => mood(k) + trace('week') + W(24, 37.3, '4–10 Jan', 6.6, M) + wk.slice(0, k).map(([t], d) => W(43, 57 + 20 * d, t, 6.6)).join('');
+const reflect = trace('reflect') + ['Saturday. No plan, nobody rushing, nowhere|to be. More of that.', 'Tom. The sea. A kitchen that’s finally clean.', 'Yes on Wednesday, when I listened. No on|Friday, when I went quiet and say so.', 'Read before bed 5 nights out of 7.|Sleeping better already.', 'Ring Mum on Tuesday, not “sometime”.', 'The job I dreaded for two months took|40 minutes.'].map((t, i) => W(43, 38 + 25 * i, t)).join('');
+const cell = p => p.x > 19 && p.x < 124 && p.y > 49 && p.y < 141, first = 4; // 1 January 2027 is a Friday
+const day = p => Math.round((p.y - 57.5) / 15) * 7 + Math.round((p.x - 26.5) / 15) - first + 1;
+const hab = (y, days) => days.map(d => C(46.5 + 5 * (d < 17 ? d - 1 : d - 17), d < 17 ? y : y + 5, 1.45, y < 155 ? SA : SL)).join('');
+const notes = { 1: 'beach', 9: 'swim', 14: 'dentist', 16: 'party', 23: 'camp', 24: 'camp', 26: 'off', 31: 'review' };
+let month = W(74, 32, 'January', 14, M) + hab(147.5, [1, 2, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 17, 18, 19, 20, 22, 24, 27, 30]) + hab(162.5, [2, 3, 6, 9, 10, 13, 16, 17, 20, 23, 24, 30]) + trace('month', p => !cell(p) || (day(p) > 0 && day(p) < 32)) + W(17, 151.5, 'read', 6.4) + W(17, 166.5, 'swim', 6.4);
+for (let d = 1; d < 32; d++) { const k = d + first - 1, x = 20 + 15 * (k % 7), y = 51 + 15 * Math.floor(k / 7); month += W(x + 1, y + 4.6, String(d), 5.2) + (notes[d] ? W(x + 6.5, y + 10.4, notes[d], notes[d].length > 8 ? 3.9 : 4.6, M + ` style="fill:${TE}"`) : ''); }
+const plan = [[1, 'Last month’s one thing', 'I’m better company when I’ve slept.'], [2, 'One change, and why', 'Read before bed instead of scrolling.|I want a quieter head.'], [3, 'After I ___, I will ___', 'After I brush my teeth, I will read|ten pages.'], [4, 'Tiny version', 'One page. Counts.'], [5, 'End of the month', '20 of 31. Three books. Keep it.']].map(([n, h, t], i) => digit(n, 18, 41 + 32 * i) + W(28, 43 + 32 * i, h, 7, 'class="b"') + W(28, 51 + 32 * i, t)).join('');
+const quiet = trace('quiet') + W(48, 34.5, 'Sunday night', 6.6) + W(24, 48, 'work / rego due / did I upset Jess? / noise|in the car / Mum’s knee / money / should I|have said yes / that email / never finish|anything', 6.4) + W(19, 97, 'I keep thinking I’m behind. Behind who?||The car and the rego are one phone call.|Jess would tell me if something was wrong.|Mum’s knee isn’t mine to fix, but I can drive her.||Most of this is one tired brain at 10pm.||Let go of: the email. It was fine.');
+const list = digit(1, 17, 28) + digit(6, 23, 28) + W(31, 31, 'Jan, Saturday', 9) + ['Ice for Tom’s party', 'Drop the tools back', 'Book the campsite', 'Clean the BBQ', 'Nothing after 4pm'].map((t, i) => tick(17, 45 + 10 * i) + (i < 3 ? P(`M15.4 ${45 + 10 * i}l1.300 1.800 3.500-5`, `fill="none" stroke="${TE}" stroke-width=".9" stroke-linecap="round"`) : '') + W(24, 47 + 10 * i, t)).join('')
+  + [[0, 'Tom’s speech. He thanked his ex-wife.|Whole room went still.'], [1, 'Remember: you’re allowed to leave early.'], [2, 'Ask about the Thursday swim group.'], [3, 'Asleep by 11. First time in weeks.']].map(([k, t], i) => icon(k, 18, 107 + 20 * i) + W(28, 109 + 20 * i, t)).join('');
+
+const step = (x, s, t) => `<g transform="translate(${x} 0)"><text x="0" y="13" class="t" font-size="8">${t}</text>${page(0, s)}</g>`;
+const sheets = [
+  ['how-it-works', 484, step(12, plate('week', '#2f7f86'), '1  Line up the holes, trace') + step(168, trace('week'), '2  Lift it off') + step(324, week(3), '3  One line a day')],
+  ['week-and-reflect', 320, page(12, week(7)) + page(160, reflect) + spine, 'Week and Reflect, side by side'], ['month-and-plan', 320, page(12, month) + page(160, plan) + spine, 'Month, with a plan beside it'], ['quiet-and-bookmark', 320, page(12, quiet) + page(160, list) + spine, 'Quiet page, and a list made with the Bookmark']];
+(async () => { const b = await chromium.launch(); for (const [i, [n, w, s, t]] of sheets.entries()) {
+  const p = await b.newPage({ viewport: { width: w * 4, height: 960 }, deviceScaleFactor: 2 });
+  await p.setContent(`<style>@font-face{font-family:H;font-weight:400 700;src:url(data:font/woff2;base64,${f64('@fontsource/caveat/files/caveat-latin-500-normal.woff2')})}@font-face{font-family:B;src:url(data:font/woff2;base64,${f64('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')})}body{margin:0}svg{display:block}text{font-family:H;fill:${pen}}.b{text-decoration:underline;text-decoration-thickness:.3px;text-underline-offset:1.3px}.t{font-family:B;fill:${ink}}</style><svg width="${w * 4}" height="960" viewBox="0 0 ${w} 240"><defs><linearGradient id="g"><stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".16"/><stop offset="1" stop-opacity="0"/></linearGradient><filter id="s" x="-5%" y="-5%" width="115%" height="115%"><feDropShadow dx=".6" dy="1" stdDeviation="1" flood-opacity=".35"/></filter></defs><rect width="${w}" height="240" fill="#c9ccc9"/>${t ? `<text x="12" y="13" class="t" font-size="8">${t}</text>` : ''}${s}</svg>`);
+  await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: path.join(__dirname, `${i + 1}-${n}.png`) }); await p.close(); } await b.close(); })();
