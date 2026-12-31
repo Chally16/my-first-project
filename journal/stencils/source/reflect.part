@@ -7,13 +7,14 @@ part "Reflect stencil" {
   param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
   param thick = 1.2 mm in 0.8..2 mm "Thickness"
   param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+  param engrave_d = 0.5 mm in 0.3..0.6 mm "Depth of the words"
 
   // why: every position follows the 5 mm spacing of the journal's dots
-  sketch plate_plan on xy { outline = rect(40 mm, 175 mm, center: [20.0 mm, 87.5 mm], corner: 4 mm) }
+  sketch plate_plan on xy { outline = rect(85 mm, 175 mm, center: [42.5 mm, 87.5 mm], corner: 4 mm) }
   plate = extrude(plate_plan, thick)
 
   // Put these over printed dots to line the stencil up
-  sights = hole(plate.top, at: [[5 mm, 5 mm], [35 mm, 5 mm], [5 mm, 170 mm], [35 mm, 170 mm]], d: sight_d)
+  sights = hole(plate.top, at: [[5 mm, 5 mm], [80 mm, 5 mm], [5 mm, 170 mm], [80 mm, 170 mm]], d: sight_d)
 
   // One line above each question
   sketch lines_plan on plate.top {
@@ -70,6 +71,23 @@ part "Reflect stencil" {
     one_thing_1 = polygon([[12.5 mm, 32.9 mm], [13.97 mm, 29.52 mm], [17.64 mm, 29.17 mm], [14.88 mm, 26.73 mm], [15.67 mm, 23.13 mm], [12.5 mm, 25.0 mm], [9.33 mm, 23.13 mm], [10.12 mm, 26.73 mm], [7.36 mm, 29.17 mm], [11.03 mm, 29.52 mm]])
   }
   one_thing = cut(one_thing_plan)
+
+  // Words to read, not trace. Sunk into the top so the pen slides over them
+  sketch words_plan on plate.top {
+    word_1 = text("WHAT", height: 4 mm, font: bold, at: [38 mm, 153.5 mm], align: left)
+    word_2 = text("MATTERED?", height: 4 mm, font: bold, at: [38 mm, 147.7 mm], align: left)
+    word_3 = text("WHAT AM I", height: 4 mm, font: bold, at: [38 mm, 128.5 mm], align: left)
+    word_4 = text("GRATEFUL FOR?", height: 4 mm, font: bold, at: [38 mm, 122.7 mm], align: left)
+    word_5 = text("WAS I WHO I", height: 4 mm, font: bold, at: [38 mm, 103.5 mm], align: left)
+    word_6 = text("WANT TO BE?", height: 4 mm, font: bold, at: [38 mm, 97.7 mm], align: left)
+    word_7 = text("DID I MOVE MY", height: 4 mm, font: bold, at: [38 mm, 78.5 mm], align: left)
+    word_8 = text("ONE CHANGE?", height: 4 mm, font: bold, at: [38 mm, 72.7 mm], align: left)
+    word_9 = text("ONE THING I'LL", height: 4 mm, font: bold, at: [38 mm, 53.5 mm], align: left)
+    word_10 = text("DO NEXT WEEK", height: 4 mm, font: bold, at: [38 mm, 47.7 mm], align: left)
+    word_11 = text("IF I REMEMBER", height: 4 mm, font: bold, at: [38 mm, 28.5 mm], align: left)
+    word_12 = text("ONE THING", height: 4 mm, font: bold, at: [38 mm, 22.7 mm], align: left)
+  }
+  words = cut(words_plan, engrave_d)
 
   frame print_bed = place(plate.bottom, at: [0, 0])
   frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

@@ -7,6 +7,7 @@ part "Quiet page stencil" {
   param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
   param thick = 1.2 mm in 0.8..2 mm "Thickness"
   param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+  param engrave_d = 0.5 mm in 0.3..0.6 mm "Depth of the words"
 
   // why: every position follows the 5 mm spacing of the journal's dots
   sketch plate_plan on xy { outline = rect(120 mm, 70 mm, center: [60.0 mm, 35.0 mm], corner: 4 mm) }
@@ -37,6 +38,20 @@ part "Quiet page stencil" {
     calm_1 = stroke([[45 mm, 7.5 mm], [46 mm, 8.03 mm], [47 mm, 8.47 mm], [48 mm, 8.74 mm], [49 mm, 8.79 mm], [50 mm, 8.63 mm], [51 mm, 8.26 mm], [52 mm, 7.77 mm], [53 mm, 7.23 mm], [54 mm, 6.74 mm], [55 mm, 6.37 mm], [56 mm, 6.21 mm], [57 mm, 6.26 mm], [58 mm, 6.53 mm], [59 mm, 6.97 mm], [60 mm, 7.5 mm], [61 mm, 8.03 mm], [62 mm, 8.47 mm], [63 mm, 8.74 mm], [64 mm, 8.79 mm], [65 mm, 8.63 mm], [66 mm, 8.26 mm], [67 mm, 7.77 mm], [68 mm, 7.23 mm], [69 mm, 6.74 mm], [70 mm, 6.37 mm], [71 mm, 6.21 mm], [72 mm, 6.26 mm], [73 mm, 6.53 mm], [74 mm, 6.97 mm], [75 mm, 7.5 mm]], width: slot_w)
   }
   calm = cut(calm_plan)
+
+  // Words to read, not trace. Sunk into the top so the pen slides over them
+  sketch words_plan on plate.top {
+    word_1 = text("LOUD: EMPTY YOUR HEAD", height: 4 mm, font: bold, at: [34 mm, 55.5 mm], align: left)
+    word_2 = text("THEN QUIET", height: 3.6 mm, font: bold, at: [80 mm, 5.7 mm], align: left)
+    word_3 = text("STUCK? START WITH", height: 4 mm, font: bold, at: [60 mm, 41 mm], align: center)
+    word_4 = text("I KEEP THINKING", height: 3.6 mm, font: bold, at: [11 mm, 33.5 mm], align: left)
+    word_5 = text("I'M PUTTING OFF", height: 3.6 mm, font: bold, at: [62 mm, 33.5 mm], align: left)
+    word_6 = text("TODAY I NOTICED", height: 3.6 mm, font: bold, at: [11 mm, 27.0 mm], align: left)
+    word_7 = text("I WISH I'D SAID", height: 3.6 mm, font: bold, at: [62 mm, 27.0 mm], align: left)
+    word_8 = text("RIGHT NOW I NEED", height: 3.6 mm, font: bold, at: [11 mm, 20.5 mm], align: left)
+    word_9 = text("I'D LIKE MORE OF", height: 3.6 mm, font: bold, at: [62 mm, 20.5 mm], align: left)
+  }
+  words = cut(words_plan, engrave_d)
 
   frame print_bed = place(plate.bottom, at: [0, 0])
   frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

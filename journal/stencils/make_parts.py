@@ -1,4 +1,4 @@
-"""Writes the Partdown source of the four stencils that go with week.part. Units are mm, on the journal's 5 mm dots."""
+"""Writes the Partdown source of the stencils, and engraves the words on week.part. Units are mm, on the journal's 5 mm dots."""
 import sys
 from math import sin, cos, radians as R, pi
 OUT = sys.argv[1]
@@ -24,7 +24,14 @@ D = [[arc(0, 0, 2.4, 4, -62, 62), arc(0, 0, 2.4, 4, 118, 242)], [[(-1.3, 2.7), (
      [arc(0, 2.25, 2.25, 2.25, 121, 419), arc(0, -2.25, 2.25, 2.25, -59, 239)], [[(-a, -b) for a, b in six]]]
 glyph = lambda g, x, y: " + ".join(stroke(at(s, x, y)) for s in g)
 
-def part(name, title, w, h, sights, cuts, why, color):
+# words: (text, x, y of the letters' foot, height, align)
+def engrave(ws):
+    rows = "".join(f'    word_{i + 1} = text("{t}", height: {f(h)}, font: bold, at: {pt((x, y))}, align: {al})\n' for i, (t, x, y, h, al) in enumerate(ws))
+    return f"\n  // Words to read, not trace. Sunk into the top so the pen slides over them\n  sketch words_plan on plate.top {{\n{rows}  }}\n  words = cut(words_plan, engrave_d)\n"
+two = lambda ask, x, y, h=4: [(t, x, y - i * (h + 1.8), h, "left") for i, t in enumerate(ask.split("|"))]
+DEPTH = '  param engrave_d = 0.5 mm in 0.3..0.6 mm "Depth of the words"\n'
+
+def part(name, title, w, h, sights, cuts, why, color, words):
     s = f'''partdown 3
 part "{title}" {{
   material "PETG"
@@ -34,7 +41,7 @@ part "{title}" {{
   param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
   param thick = 1.2 mm in 0.8..2 mm "Thickness"
   param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
-
+{DEPTH}
   // why: every position follows the 5 mm spacing of the journal's dots
   sketch plate_plan on xy {{ outline = rect({w} mm, {h} mm, center: [{w / 2} mm, {h / 2} mm], corner: 4 mm) }}
   plate = extrude(plate_plan, thick)
@@ -44,28 +51,33 @@ part "{title}" {{
 '''
     for (n, items), y in zip(cuts.items(), why):
         s += f"\n  // {y}\n  sketch {n}_plan on plate.top {{\n" + "".join(f"    {n}_{i + 1} = {c}\n" for i, c in enumerate(items)) + f"  }}\n  {n} = cut({n}_plan)\n"
+    s += engrave(words)
     open(f"{OUT}/{name}.part.txt", "w").write(s + "\n  frame print_bed = place(plate.bottom, at: [0, 0])\n  frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n}\n")
 
 C = lambda w, h, x0=5: [(x0, 5), (w - 5, 5), (x0, h - 5), (w - 5, h - 5)]
 ys = [165 - 25 * i for i in range(6)]; ix = 12.5
 sun = [circ(ix, ys[1] - 12.5, 5)] + [stroke([(ix + r * cos(a), ys[1] - 12.5 + r * sin(a)) for r in (4.3, 6.4)]) for a in [pi * i / 4 for i in range(8)]]
 yp = ys[2] - 12.5
-part("reflect", "Reflect stencil", 40, 175, C(40, 175), {
+part("reflect", "Reflect stencil", 85, 175, C(85, 175), {
     "lines": [stroke([(5, y), (35, y)]) for y in ys],
     "mattered": [heart(ix, ys[0] - 12.5)], "grateful": sun,
     "best_self": [circ(ix, yp + 3.4, 4.4), poly(arc(ix, yp - 5.2, 5, 4.7, 0, 180, 18))],
     "my_change": [up(ix, ys[3] - 12.5)], "next_step": [right(ix, ys[4] - 12.5)], "one_thing": [star(ix, ys[5] - 12.5)]},
-    ["One line above each question", "Heart: what mattered", "Sun: grateful for", "Person: was I who I want to be?", "Up arrow: did I move towards my change?", "Right arrow: next step", "Star: if I only remember one thing"], "#a4553f")
+    ["One line above each question", "Heart: what mattered", "Sun: grateful for", "Person: was I who I want to be?", "Up arrow: did I move towards my change?", "Right arrow: next step", "Star: if I only remember one thing"], "#a4553f",
+    [w for i, q in enumerate(["WHAT|MATTERED?", "WHAT AM I|GRATEFUL FOR?", "WAS I WHO I|WANT TO BE?", "DID I MOVE MY|ONE CHANGE?", "ONE THING I'LL|DO NEXT WEEK", "IF I REMEMBER|ONE THING"]) for w in two(q, 38, ys[i] - 11.5)])
 part("quiet", "Quiet page stencil", 120, 70, C(120, 70), {
     "box": [stroke(s) for s in ([(8, 50), (57, 50)], [(63, 50), (112, 50)], [(8, 15), (57, 15)], [(63, 15), (112, 15)], [(5, 18), (5, 47)], [(115, 18), (115, 47)])],
     "loud": [stroke([(12.5 + 2.5 * i, 57.5 + (2.4 if i % 2 else -2.4)) for i in range(8)])],
     "calm": [stroke([(45 + i, 7.5 + 1.3 * sin(2 * pi * i / 15)) for i in range(31)])]},
-    ["Box to empty your head into. Its gaps hold the middle in place", "Jagged line: what's loud in my head", "Calm wave: quiet thinking starts here"], "#4d5b8c")
+    ["Box to empty your head into. Its gaps hold the middle in place", "Jagged line: what's loud in my head", "Calm wave: quiet thinking starts here"], "#4d5b8c",
+    [("LOUD: EMPTY YOUR HEAD", 34, 55.5, 4, "left"), ("THEN QUIET", 80, 5.7, 3.6, "left"), ("STUCK? START WITH", 60, 41, 4, "center")]
+    + [(t, 11 + 51 * (i % 2), 33.5 - 6.5 * (i // 2), 3.6, "left") for i, t in enumerate(["I KEEP THINKING", "I'M PUTTING OFF", "TODAY I NOTICED", "I WISH I'D SAID", "RIGHT NOW I NEED", "I'D LIKE MORE OF"])])
 cells = [rect(12.5 + 15 * c, 47.5 + 15 * r, 13, 13) for r in range(6) for c in range(7)]
 habits = [circ(32.5 + 5 * i, y, 3.4) for y, n in ((32.5, 16), (27.5, 15), (17.5, 16), (12.5, 15)) for i in range(n)]
 part("month", "Month stencil", 115, 150, C(115, 150), {
     "letters": [glyph(L[c], 12.5 + 15 * i, 136) for i, c in enumerate("MTWTFSS")], "days": cells, "habits": habits},
-    ["Monday to Sunday", "Trace inside each window. Skip the ones that the month doesn't use", "Two habits, 31 circles each"], "#c08a2b")
+    ["Monday to Sunday", "Trace inside each window. Skip the ones that the month doesn't use", "Two habits, 31 circles each"], "#c08a2b",
+    [("TRACE ONLY THE DAYS YOU NEED", 57.5, 143, 3.6, "center"), ("HABIT 1", 6, 28.2, 4, "left"), ("HABIT 2", 6, 13.2, 4, "left"), ("BAD DAY? DO THE TINY VERSION", 57.5, 4, 3.6, "center")])
 moon = arc(0, 0, 3.8, 3.8, 60, 300, 20) + arc(2.6, 0, 3.36, 3.36, 258, 102, 14)[1:-1]
 part("bookmark", "Bookmark stencil", 45, 160, C(45, 160, 10), {
     "numbers": [glyph(D[i], 12 if i < 5 else 22, 140 - 12 * (i % 5)) for i in range(10)],
@@ -74,4 +86,14 @@ part("bookmark", "Bookmark stencil", 45, 160, C(45, 160, 10), {
     "line_tools": [stroke([(10, 80), (40, 80)]), stroke([(10, 40), (30, 40)])] + [stroke(s) for s in ([(12.5, 35), (27.5, 35)], [(12.5, 15), (27.5, 15)], [(10, 17.5), (10, 32.5)], [(30, 17.5), (30, 32.5)])],
     "circles": [circ(17.5, 67.5, 15), circ(32.5, 70, 10), circ(15, 50, 8), circ(26, 50, 5)],
     "boxes": [rect(37.5, 17.5 + 5 * i, 3.4, 3.4) for i in range(9)]},
-    ["Numbers for dates. The gaps in 0, 6, 8 and 9 keep their middles in", "Heart, star, arrow, moon and tick", "Ruler edge: a notch every 5 mm, longer every 10", "Lines and a small box", "Circles of 15, 10, 8 and 5 mm", "Tick boxes for lists"], "#4f7a57")
+    ["Numbers for dates. The gaps in 0, 6, 8 and 9 keep their middles in", "Heart, star, arrow, moon and tick", "Ruler edge: a notch every 5 mm, longer every 10", "Lines and a small box", "Circles of 15, 10, 8 and 5 mm", "Tick boxes for lists"], "#4f7a57",
+    [("2027", 25, 151.5, 5.5, "center"), ("15", 17.5, 55.8, 3, "center"), ("10", 32.5, 60.5, 3, "center"), ("8", 15, 41.9, 2.8, "center"), ("5", 26, 43, 3, "center")])
+
+# Week: a different question each day
+wk = open(f"{OUT}/week.part.txt").read()
+if "engrave_d" not in wk:
+    wk = wk.replace("rect(40 mm, 175 mm, center: [20 mm,", "rect(85 mm, 175 mm, center: [42.5 mm,").replace("[35 mm, 5 mm]", "[80 mm, 5 mm]").replace("[35 mm, 170 mm]", "[80 mm, 170 mm]").replace('"Dot sight holes"\n', '"Dot sight holes"\n' + DEPTH)
+    ask = ["WHAT AM I|KEEN FOR?", "WHAT DID I|NOTICE?", "WHO HELPED,|OR DID I HELP?", "WHAT MADE|ME LAUGH?", "WHAT WENT|RIGHT?", "A MOMENT|TO KEEP", "HOW AM I,|REALLY?"]
+    ws = [("WEEK OF", 38, 158, 4, "left")] + [w for i, q in enumerate(ask) for w in two(q, 38, 137 - 20 * i)]
+    wk = wk.replace("\n  frame print_bed", engrave(ws) + "\n  frame print_bed")
+    open(f"{OUT}/week.part.txt", "w").write(wk)

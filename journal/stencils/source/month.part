@@ -7,6 +7,7 @@ part "Month stencil" {
   param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
   param thick = 1.2 mm in 0.8..2 mm "Thickness"
   param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+  param engrave_d = 0.5 mm in 0.3..0.6 mm "Depth of the words"
 
   // why: every position follows the 5 mm spacing of the journal's dots
   sketch plate_plan on xy { outline = rect(115 mm, 150 mm, center: [57.5 mm, 75.0 mm], corner: 4 mm) }
@@ -140,6 +141,15 @@ part "Month stencil" {
     habits_62 = circle(d: 3.4 mm, center: [102.5 mm, 12.5 mm])
   }
   habits = cut(habits_plan)
+
+  // Words to read, not trace. Sunk into the top so the pen slides over them
+  sketch words_plan on plate.top {
+    word_1 = text("TRACE ONLY THE DAYS YOU NEED", height: 3.6 mm, font: bold, at: [57.5 mm, 143 mm], align: center)
+    word_2 = text("HABIT 1", height: 4 mm, font: bold, at: [6 mm, 28.2 mm], align: left)
+    word_3 = text("HABIT 2", height: 4 mm, font: bold, at: [6 mm, 13.2 mm], align: left)
+    word_4 = text("BAD DAY? DO THE TINY VERSION", height: 3.6 mm, font: bold, at: [57.5 mm, 4 mm], align: center)
+  }
+  words = cut(words_plan, engrave_d)
 
   frame print_bed = place(plate.bottom, at: [0, 0])
   frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

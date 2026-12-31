@@ -8,13 +8,14 @@ part "Week stencil" {
   param mood_d = 3.4 mm in 2.6..4 mm "Mood circles"
   param thick = 1.2 mm in 0.8..2 mm "Thickness"
   param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+  param engrave_d = 0.5 mm in 0.3..0.6 mm "Depth of the words"
 
   // why: every position is a multiple of 5 mm, the spacing of the journal's dots
-  sketch plate_plan on xy { outline = rect(40 mm, 175 mm, center: [20 mm, 87.5 mm], corner: 4 mm) }
+  sketch plate_plan on xy { outline = rect(85 mm, 175 mm, center: [42.5 mm, 87.5 mm], corner: 4 mm) }
   plate = extrude(plate_plan, thick)
 
   // Put these over printed dots to line the stencil up
-  sights = hole(plate.top, at: [[5 mm, 5 mm], [35 mm, 5 mm], [5 mm, 170 mm], [35 mm, 170 mm]], d: sight_d)
+  sights = hole(plate.top, at: [[5 mm, 5 mm], [80 mm, 5 mm], [5 mm, 170 mm], [80 mm, 170 mm]], d: sight_d)
 
   // Frame for the week's dates. Its open corners hold the middle in place
   sketch date_plan on plate.top {
@@ -50,6 +51,26 @@ part "Week stencil" {
     sun = stroke([10.8 mm, 21.5 mm], spline([[8.6 mm, 22.4 mm], [6.4 mm, 21.0 mm], [8.6 mm, 19.4 mm], [10.8 mm, 17.8 mm], [8.6 mm, 16.4 mm], [6.2 mm, 17.3 mm]]), width: slot_w)
   }
   day_letters = cut(letter_plan)
+
+  // Words to read, not trace. Sunk into the top so the pen slides over them
+  sketch words_plan on plate.top {
+    word_1 = text("WEEK OF", height: 4 mm, font: bold, at: [38 mm, 158 mm], align: left)
+    word_2 = text("WHAT AM I", height: 4 mm, font: bold, at: [38 mm, 137.0 mm], align: left)
+    word_3 = text("KEEN FOR?", height: 4 mm, font: bold, at: [38 mm, 131.2 mm], align: left)
+    word_4 = text("WHAT DID I", height: 4 mm, font: bold, at: [38 mm, 117.0 mm], align: left)
+    word_5 = text("NOTICE?", height: 4 mm, font: bold, at: [38 mm, 111.2 mm], align: left)
+    word_6 = text("WHO HELPED,", height: 4 mm, font: bold, at: [38 mm, 97.0 mm], align: left)
+    word_7 = text("OR DID I HELP?", height: 4 mm, font: bold, at: [38 mm, 91.2 mm], align: left)
+    word_8 = text("WHAT MADE", height: 4 mm, font: bold, at: [38 mm, 77.0 mm], align: left)
+    word_9 = text("ME LAUGH?", height: 4 mm, font: bold, at: [38 mm, 71.2 mm], align: left)
+    word_10 = text("WHAT WENT", height: 4 mm, font: bold, at: [38 mm, 57.0 mm], align: left)
+    word_11 = text("RIGHT?", height: 4 mm, font: bold, at: [38 mm, 51.2 mm], align: left)
+    word_12 = text("A MOMENT", height: 4 mm, font: bold, at: [38 mm, 37.0 mm], align: left)
+    word_13 = text("TO KEEP", height: 4 mm, font: bold, at: [38 mm, 31.2 mm], align: left)
+    word_14 = text("HOW AM I,", height: 4 mm, font: bold, at: [38 mm, 17.0 mm], align: left)
+    word_15 = text("REALLY?", height: 4 mm, font: bold, at: [38 mm, 11.2 mm], align: left)
+  }
+  words = cut(words_plan, engrave_d)
 
   frame print_bed = place(plate.bottom, at: [0, 0])
   frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

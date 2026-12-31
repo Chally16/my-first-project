@@ -7,6 +7,7 @@ part "Bookmark stencil" {
   param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
   param thick = 1.2 mm in 0.8..2 mm "Thickness"
   param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+  param engrave_d = 0.5 mm in 0.3..0.6 mm "Depth of the words"
 
   // why: every position follows the 5 mm spacing of the journal's dots
   sketch plate_plan on xy { outline = rect(45 mm, 160 mm, center: [22.5 mm, 80.0 mm], corner: 4 mm) }
@@ -107,6 +108,16 @@ part "Bookmark stencil" {
     boxes_9 = rect(3.4 mm, 3.4 mm, center: [37.5 mm, 57.5 mm])
   }
   boxes = cut(boxes_plan)
+
+  // Words to read, not trace. Sunk into the top so the pen slides over them
+  sketch words_plan on plate.top {
+    word_1 = text("2027", height: 5.5 mm, font: bold, at: [25 mm, 151.5 mm], align: center)
+    word_2 = text("15", height: 3 mm, font: bold, at: [17.5 mm, 55.8 mm], align: center)
+    word_3 = text("10", height: 3 mm, font: bold, at: [32.5 mm, 60.5 mm], align: center)
+    word_4 = text("8", height: 2.8 mm, font: bold, at: [15 mm, 41.9 mm], align: center)
+    word_5 = text("5", height: 3 mm, font: bold, at: [26 mm, 43 mm], align: center)
+  }
+  words = cut(words_plan, engrave_d)
 
   frame print_bed = place(plate.bottom, at: [0, 0])
   frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
