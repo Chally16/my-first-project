@@ -1,0 +1,55 @@
+partdown 3
+part "Week stencil" {
+  material "PETG"
+  color "#2f7f86"
+  made by print(walls: 3, infill: 100)
+
+  param slot_w = 1.2 mm in 0.8..2 mm "Slot width, to suit your pen"
+  param mood_d = 3.4 mm in 2.6..4 mm "Mood circles"
+  param thick = 1.2 mm in 0.8..2 mm "Thickness"
+  param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+
+  // why: every position is a multiple of 5 mm, the spacing of the journal's dots
+  sketch plate_plan on xy { outline = rect(40 mm, 175 mm, center: [20 mm, 87.5 mm], corner: 4 mm) }
+  plate = extrude(plate_plan, thick)
+
+  // Put these over printed dots to line the stencil up
+  sights = hole(plate.top, at: [[5 mm, 5 mm], [35 mm, 5 mm], [5 mm, 170 mm], [35 mm, 170 mm]], d: sight_d)
+
+  // Frame for the week's dates. Its open corners hold the middle in place
+  sketch date_plan on plate.top {
+    top_line = stroke([[8 mm, 165 mm], [32 mm, 165 mm]], width: slot_w)
+    low_line = stroke([[8 mm, 155 mm], [32 mm, 155 mm]], width: slot_w)
+    left_line = stroke([[5 mm, 157.5 mm], [5 mm, 162.5 mm]], width: slot_w)
+    right_line = stroke([[35 mm, 157.5 mm], [35 mm, 162.5 mm]], width: slot_w)
+  }
+  date_frame = cut(date_plan)
+
+  // One line above each day, 20 mm apart
+  sketch line_plan on plate.top {
+    day_line = stroke([[5 mm, 25 mm], [35 mm, 25 mm]], width: slot_w)
+    day_lines = repeat(day_line, at: row(from: [0, 0], to: [0, 120 mm], count: 7))
+  }
+  day_rules = cut(line_plan)
+
+  // Five circles a day, centered between the dots
+  sketch mood_plan on plate.top {
+    mood = circle(d: mood_d)
+    moods = repeat(mood, at: grid(center: [17.5 mm, 72.5 mm], count: [5, 7], step: [5 mm, 20 mm]))
+  }
+  mood_scale = cut(mood_plan)
+
+  // Single-line letters with no closed loops, so nothing falls out
+  sketch letter_plan on plate.top {
+    mon = stroke([[5.6 mm, 136.4 mm], [5.6 mm, 141.3 mm], [8.6 mm, 138.3 mm], [11.6 mm, 141.3 mm], [11.6 mm, 136.4 mm]], width: slot_w)
+    tue = stroke([[5.6 mm, 122.4 mm], [11.6 mm, 122.4 mm]], width: slot_w) + stroke([[8.6 mm, 122.4 mm], [8.6 mm, 116.4 mm]], width: slot_w)
+    wed = stroke([[5.6 mm, 102.4 mm], [7.3 mm, 98.0 mm], [8.85 mm, 100.8 mm], [10.4 mm, 98.0 mm], [12.1 mm, 102.4 mm]], width: slot_w)
+    thu = stroke([[5.6 mm, 82.4 mm], [11.6 mm, 82.4 mm]], width: slot_w) + stroke([[8.6 mm, 82.4 mm], [8.6 mm, 76.4 mm]], width: slot_w)
+    fri = stroke([[10.8 mm, 62.4 mm], [5.6 mm, 62.4 mm], [5.6 mm, 56.4 mm]], width: slot_w) + stroke([[5.6 mm, 59.4 mm], [9.6 mm, 59.4 mm]], width: slot_w)
+    sat = stroke([10.8 mm, 41.5 mm], spline([[8.6 mm, 42.4 mm], [6.4 mm, 41.0 mm], [8.6 mm, 39.4 mm], [10.8 mm, 37.8 mm], [8.6 mm, 36.4 mm], [6.2 mm, 37.3 mm]]), width: slot_w)
+    sun = stroke([10.8 mm, 21.5 mm], spline([[8.6 mm, 22.4 mm], [6.4 mm, 21.0 mm], [8.6 mm, 19.4 mm], [10.8 mm, 17.8 mm], [8.6 mm, 16.4 mm], [6.2 mm, 17.3 mm]]), width: slot_w)
+  }
+  day_letters = cut(letter_plan)
+
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}
