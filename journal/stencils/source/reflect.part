@@ -1,0 +1,76 @@
+partdown 3
+part "Reflect stencil" {
+  material "PETG"
+  color "#a4553f"
+  made by print(walls: 3, infill: 100)
+
+  param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
+  param thick = 1.2 mm in 0.8..2 mm "Thickness"
+  param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+
+  // why: every position follows the 5 mm spacing of the journal's dots
+  sketch plate_plan on xy { outline = rect(40 mm, 175 mm, center: [20.0 mm, 87.5 mm], corner: 4 mm) }
+  plate = extrude(plate_plan, thick)
+
+  // Put these over printed dots to line the stencil up
+  sights = hole(plate.top, at: [[5 mm, 5 mm], [35 mm, 5 mm], [5 mm, 170 mm], [35 mm, 170 mm]], d: sight_d)
+
+  // One line above each question
+  sketch lines_plan on plate.top {
+    lines_1 = stroke([[5 mm, 165 mm], [35 mm, 165 mm]], width: slot_w)
+    lines_2 = stroke([[5 mm, 140 mm], [35 mm, 140 mm]], width: slot_w)
+    lines_3 = stroke([[5 mm, 115 mm], [35 mm, 115 mm]], width: slot_w)
+    lines_4 = stroke([[5 mm, 90 mm], [35 mm, 90 mm]], width: slot_w)
+    lines_5 = stroke([[5 mm, 65 mm], [35 mm, 65 mm]], width: slot_w)
+    lines_6 = stroke([[5 mm, 40 mm], [35 mm, 40 mm]], width: slot_w)
+  }
+  lines = cut(lines_plan)
+
+  // Heart: what mattered
+  sketch mattered_plan on plate.top {
+    mattered_1 = polygon([[12.5 mm, 154.65 mm], [12.53 mm, 154.84 mm], [12.7 mm, 155.34 mm], [13.12 mm, 155.97 mm], [13.82 mm, 156.52 mm], [14.73 mm, 156.79 mm], [15.72 mm, 156.66 mm], [16.62 mm, 156.15 mm], [17.24 mm, 155.33 mm], [17.46 mm, 154.34 mm], [17.24 mm, 153.31 mm], [16.62 mm, 152.32 mm], [15.72 mm, 151.4 mm], [14.73 mm, 150.53 mm], [13.82 mm, 149.72 mm], [13.12 mm, 148.99 mm], [12.7 mm, 148.38 mm], [12.53 mm, 147.97 mm], [12.5 mm, 147.83 mm], [12.47 mm, 147.97 mm], [12.3 mm, 148.38 mm], [11.88 mm, 148.99 mm], [11.18 mm, 149.72 mm], [10.27 mm, 150.53 mm], [9.28 mm, 151.4 mm], [8.38 mm, 152.32 mm], [7.76 mm, 153.31 mm], [7.54 mm, 154.34 mm], [7.76 mm, 155.33 mm], [8.38 mm, 156.15 mm], [9.28 mm, 156.66 mm], [10.27 mm, 156.79 mm], [11.18 mm, 156.52 mm], [11.88 mm, 155.97 mm], [12.3 mm, 155.34 mm], [12.47 mm, 154.84 mm]])
+  }
+  mattered = cut(mattered_plan)
+
+  // Sun: grateful for
+  sketch grateful_plan on plate.top {
+    grateful_1 = circle(d: 5 mm, center: [12.5 mm, 127.5 mm])
+    grateful_2 = stroke([[16.8 mm, 127.5 mm], [18.9 mm, 127.5 mm]], width: slot_w)
+    grateful_3 = stroke([[15.54 mm, 130.54 mm], [17.03 mm, 132.03 mm]], width: slot_w)
+    grateful_4 = stroke([[12.5 mm, 131.8 mm], [12.5 mm, 133.9 mm]], width: slot_w)
+    grateful_5 = stroke([[9.46 mm, 130.54 mm], [7.97 mm, 132.03 mm]], width: slot_w)
+    grateful_6 = stroke([[8.2 mm, 127.5 mm], [6.1 mm, 127.5 mm]], width: slot_w)
+    grateful_7 = stroke([[9.46 mm, 124.46 mm], [7.97 mm, 122.97 mm]], width: slot_w)
+    grateful_8 = stroke([[12.5 mm, 123.2 mm], [12.5 mm, 121.1 mm]], width: slot_w)
+    grateful_9 = stroke([[15.54 mm, 124.46 mm], [17.03 mm, 122.97 mm]], width: slot_w)
+  }
+  grateful = cut(grateful_plan)
+
+  // Person: was I who I want to be?
+  sketch best_self_plan on plate.top {
+    best_self_1 = circle(d: 4.4 mm, center: [12.5 mm, 105.9 mm])
+    best_self_2 = polygon([[17.5 mm, 97.3 mm], [17.42 mm, 98.12 mm], [17.2 mm, 98.91 mm], [16.83 mm, 99.65 mm], [16.33 mm, 100.32 mm], [15.71 mm, 100.9 mm], [15.0 mm, 101.37 mm], [14.21 mm, 101.72 mm], [13.37 mm, 101.93 mm], [12.5 mm, 102.0 mm], [11.63 mm, 101.93 mm], [10.79 mm, 101.72 mm], [10.0 mm, 101.37 mm], [9.29 mm, 100.9 mm], [8.67 mm, 100.32 mm], [8.17 mm, 99.65 mm], [7.8 mm, 98.91 mm], [7.58 mm, 98.12 mm], [7.5 mm, 97.3 mm]])
+  }
+  best_self = cut(best_self_plan)
+
+  // Up arrow: did I move towards my change?
+  sketch my_change_plan on plate.top {
+    my_change_1 = stroke([[12.5 mm, 72.5 mm], [12.5 mm, 82.1 mm]], width: slot_w) + stroke([[8.9 mm, 78.5 mm], [12.5 mm, 82.1 mm], [16.1 mm, 78.5 mm]], width: slot_w)
+  }
+  my_change = cut(my_change_plan)
+
+  // Right arrow: next step
+  sketch next_step_plan on plate.top {
+    next_step_1 = stroke([[7.5 mm, 52.5 mm], [17.1 mm, 52.5 mm]], width: slot_w) + stroke([[13.5 mm, 56.1 mm], [17.1 mm, 52.5 mm], [13.5 mm, 48.9 mm]], width: slot_w)
+  }
+  next_step = cut(next_step_plan)
+
+  // Star: if I only remember one thing
+  sketch one_thing_plan on plate.top {
+    one_thing_1 = polygon([[12.5 mm, 32.9 mm], [13.97 mm, 29.52 mm], [17.64 mm, 29.17 mm], [14.88 mm, 26.73 mm], [15.67 mm, 23.13 mm], [12.5 mm, 25.0 mm], [9.33 mm, 23.13 mm], [10.12 mm, 26.73 mm], [7.36 mm, 29.17 mm], [11.03 mm, 29.52 mm]])
+  }
+  one_thing = cut(one_thing_plan)
+
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

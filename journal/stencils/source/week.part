@@ -52,4 +52,5 @@ part "Week stencil" {
   day_letters = cut(letter_plan)
 
   frame print_bed = place(plate.bottom, at: [0, 0])
+  frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

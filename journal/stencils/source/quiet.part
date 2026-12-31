@@ -1,0 +1,43 @@
+partdown 3
+part "Quiet page stencil" {
+  material "PETG"
+  color "#4d5b8c"
+  made by print(walls: 3, infill: 100)
+
+  param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
+  param thick = 1.2 mm in 0.8..2 mm "Thickness"
+  param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+
+  // why: every position follows the 5 mm spacing of the journal's dots
+  sketch plate_plan on xy { outline = rect(120 mm, 70 mm, center: [60.0 mm, 35.0 mm], corner: 4 mm) }
+  plate = extrude(plate_plan, thick)
+
+  // Put these over printed dots to line the stencil up
+  sights = hole(plate.top, at: [[5 mm, 5 mm], [115 mm, 5 mm], [5 mm, 65 mm], [115 mm, 65 mm]], d: sight_d)
+
+  // Box to empty your head into. Its gaps hold the middle in place
+  sketch box_plan on plate.top {
+    box_1 = stroke([[8 mm, 50 mm], [57 mm, 50 mm]], width: slot_w)
+    box_2 = stroke([[63 mm, 50 mm], [112 mm, 50 mm]], width: slot_w)
+    box_3 = stroke([[8 mm, 15 mm], [57 mm, 15 mm]], width: slot_w)
+    box_4 = stroke([[63 mm, 15 mm], [112 mm, 15 mm]], width: slot_w)
+    box_5 = stroke([[5 mm, 18 mm], [5 mm, 47 mm]], width: slot_w)
+    box_6 = stroke([[115 mm, 18 mm], [115 mm, 47 mm]], width: slot_w)
+  }
+  box = cut(box_plan)
+
+  // Jagged line: what's loud in my head
+  sketch loud_plan on plate.top {
+    loud_1 = stroke([[12.5 mm, 55.1 mm], [15.0 mm, 59.9 mm], [17.5 mm, 55.1 mm], [20.0 mm, 59.9 mm], [22.5 mm, 55.1 mm], [25.0 mm, 59.9 mm], [27.5 mm, 55.1 mm], [30.0 mm, 59.9 mm]], width: slot_w)
+  }
+  loud = cut(loud_plan)
+
+  // Calm wave: quiet thinking starts here
+  sketch calm_plan on plate.top {
+    calm_1 = stroke([[45 mm, 7.5 mm], [46 mm, 8.03 mm], [47 mm, 8.47 mm], [48 mm, 8.74 mm], [49 mm, 8.79 mm], [50 mm, 8.63 mm], [51 mm, 8.26 mm], [52 mm, 7.77 mm], [53 mm, 7.23 mm], [54 mm, 6.74 mm], [55 mm, 6.37 mm], [56 mm, 6.21 mm], [57 mm, 6.26 mm], [58 mm, 6.53 mm], [59 mm, 6.97 mm], [60 mm, 7.5 mm], [61 mm, 8.03 mm], [62 mm, 8.47 mm], [63 mm, 8.74 mm], [64 mm, 8.79 mm], [65 mm, 8.63 mm], [66 mm, 8.26 mm], [67 mm, 7.77 mm], [68 mm, 7.23 mm], [69 mm, 6.74 mm], [70 mm, 6.37 mm], [71 mm, 6.21 mm], [72 mm, 6.26 mm], [73 mm, 6.53 mm], [74 mm, 6.97 mm], [75 mm, 7.5 mm]], width: slot_w)
+  }
+  calm = cut(calm_plan)
+
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
