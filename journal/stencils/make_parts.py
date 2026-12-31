@@ -89,6 +89,19 @@ part("bookmark", "Bookmark stencil", 45, 160, C(45, 160, 10), {
     ["Numbers for dates. The gaps in 0, 6, 8 and 9 keep their middles in", "Heart, star, arrow, moon and tick", "Ruler edge: a notch every 5 mm, longer every 10", "Lines and a small box", "Circles of 15, 10, 8 and 5 mm", "Tick boxes for lists"], "#4f7a57",
     [("2027", 25, 151.5, 5.5, "center"), ("15", 17.5, 55.8, 3, "center"), ("10", 32.5, 60.5, 3, "center"), ("8", 15, 41.9, 2.8, "center"), ("5", 26, 43, 3, "center")])
 
+# Two-page week: four 40 mm slots a page. The last slot on the right is for the whole week
+big = lambda g, x, y: " + ".join(stroke(at(p, x, y, 1.5)) for p in g)
+frame = [stroke(p) for p in ([(8, 165), (32, 165)], [(8, 155), (32, 155)], [(5, 157.5), (5, 162.5)], [(35, 157.5), (35, 162.5)])]
+for name, title, days, head, ask in [
+    ("week_left", "Week stencil, left page", "MTWT", "WEEK OF", ["WHAT AM I|KEEN FOR?", "WHAT WOULD|HELP TODAY?", "WHAT DID I|NOTICE?", "WHAT'S ON|MY MIND?", "WHO HELPED,|OR DID I HELP?", "WHAT CAN I|DROP?", "WHAT MADE|ME LAUGH?", "WHAT DID I|LEARN?"]),
+    ("week_right", "Week stencil, right page", "FSS*", "IN A WORD", ["WHAT WENT|RIGHT?", "WHAT CAN I|LET GO OF?", "A MOMENT|TO KEEP", "WHO WAS I|WITH?", "HOW AM I,|REALLY?", "WHAT AM I|GRATEFUL FOR?", "IF I REMEMBER|ONE THING", "NEXT WEEK'S|ONE THING"])]:
+    rule = [150 - 40 * i for i in range(4)]
+    part(name, title, 85, 175, C(85, 175), {"date_frame": frame, "day_rules": [stroke([(5, y), (35, y)]) for y in rule],
+        "day_letters": [star(11, y - 9) if d == "*" else big(L[d], 11, y - 8) for d, y in zip(days, rule)],
+        "mood_scale": [circ(7.5 + 5 * i, y - 17.5, 3.4) for d, y in zip(days, rule) if d != "*" for i in range(5)]},
+        ["Frame for the dates, or one word for the week", "One line above each day, 40 mm apart", "Day letters. The star is for the whole week", "Five mood circles a day"], "#2f7f86",
+        [(head, 38, 158, 4, "left")] + [w for i, y in enumerate(rule) for j in (0, 1) for w in two(ask[2 * i + j], 38, y - 5.6 - 13.4 * j, 3.6)])
+
 # Week: a different question each day
 wk = open(f"{OUT}/week.part.txt").read()
 if "engrave_d" not in wk:

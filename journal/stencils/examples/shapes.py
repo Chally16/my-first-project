@@ -4,7 +4,7 @@ from shapely.geometry import Polygon
 from shapely.affinity import affine_transform
 from shapely.ops import unary_union
 D = os.path.dirname(os.path.abspath(__file__)); out = {}
-PAGE = {'week': (4, 15), 'reflect': (4, 15), 'quiet': (14, 120), 'month': (14, 30), 'bookmark': (0, 0)}
+PAGE = {'week_left': (4, 15), 'week_right': (4, 15), 'week': (4, 15), 'reflect': (4, 15), 'quiet': (14, 120), 'month': (14, 30), 'bookmark': (0, 0)}
 ring = lambda r: 'M' + 'L'.join(f'{x:.2f} {210 - y:.2f}' for x, y in r.coords) + 'Z'
 path = lambda p: ''.join(ring(r) for g in getattr(p, 'geoms', [p]) if not g.is_empty for r in [g.exterior, *g.interiors])
 for n, (ox, oy) in PAGE.items():

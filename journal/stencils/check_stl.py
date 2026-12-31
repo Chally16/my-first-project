@@ -7,11 +7,12 @@ import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.path import Path; from matplotlib.patches import PathPatch, Rectangle
 D = os.path.dirname(os.path.abspath(__file__)); bad = 0
 # name: (openings expected, first dot on the page, size)
-EXPECT = {'week': (4+4+7+35+7, (4, 15), (85, 175)), 'reflect': (4+6+1+9+2+1+1+1, (4, 15), (85, 175)), 'quiet': (4+6+1+1, (14, 120), (120, 70)),
+EXPECT = {'week_left': (4+4+4+4+20, (4, 15), (85, 175)), 'week_right': (4+4+4+4+15, (4, 15), (85, 175)),
+  'week': (4+4+7+35+7, (4, 15), (85, 175)), 'reflect': (4+6+1+9+2+1+1+1, (4, 15), (85, 175)), 'quiet': (4+6+1+1, (14, 120), (120, 70)),
   'month': (4+7+42+62, (14, 30), (115, 150)), 'bookmark': (4+11+5+2+4+4+9, (4, 25), (45, 160))}
-fig, ax = plt.subplots(2, 5, figsize=(26, 15), facecolor='#ececec')
+fig, ax = plt.subplots(2, 7, figsize=(36.4, 15), facecolor='#ececec')
 gx, gy = np.meshgrid(np.arange(4, 148, 5), np.arange(5, 210, 5))
-col = dict(week='#2f7f86', reflect='#a4553f', quiet='#4d5b8c', month='#c08a2b', bookmark='#4f7a57')
+col = dict(week='#2f7f86', week_left='#2f7f86', week_right='#2f7f86', reflect='#a4553f', quiet='#4d5b8c', month='#c08a2b', bookmark='#4f7a57')
 def patch(a, q, **k):
     v, c = [], []
     for r in [q.exterior, *q.interiors]: p = list(r.coords); v += p; c += [1] + [2] * (len(p) - 2) + [79]
@@ -37,16 +38,16 @@ for j, (n, (want, (ox, oy), size)) in enumerate(EXPECT.items()):
     sight = len(r) == 4 and all(abs(v / 5 - round(v / 5)) < .01 for c in r for v in (c.x, c.y))
     ok = m.is_volume and len(m.split()) == 1 and len(g) == 1 and len(h) == want and wall >= 1.2 and neck is True and gap >= 1 and pen >= .4 and sight and np.allclose(m.extents, [*size, 1.2], atol=.02)
     bad += not ok
-    print(f"{n:9} {'ok ' if ok else 'BAD'} watertight={m.is_watertight} pieces={len(g)} openings={len(h)}/{want} thinnest wall={wall:.2f} mm necks={neck} letters={len(text)} clear={gap:.2f} stroke={pen:.2f} sights={sight} size={m.extents.round(2)}", '' if ok else k)
+    print(f"{n:10} {'ok ' if ok else 'BAD'} watertight={m.is_watertight} pieces={len(g)} openings={len(h)}/{want} thinnest wall={wall:.2f} mm necks={neck} letters={len(text)} clear={gap:.2f} stroke={pen:.2f} sights={sight} size={m.extents.round(2)}", '' if ok else k)
     for a in ax[:, j]:
         a.add_patch(Rectangle((0, 0), 148, 210, fc='#fffdf6', ec='#bbb')); a.scatter(gx, gy, s=.8, c='#aaa'); a.set(xlim=(-2, 150), ylim=(-2, 212)); a.set_aspect('equal'); a.axis('off')
     patch(ax[0, j], translate(q, ox, oy), fc=col[n], ec='none')
     for u in text: patch(ax[0, j], translate(u, ox, oy), fc='white', ec='none')
-    ax[0, j].set_title(n.capitalize(), fontsize=20)
+    ax[0, j].set_title(n.replace('_', ', ').capitalize(), fontsize=20)
     for c in h:
         if any(c.centroid.distance(k) < .01 for k in r): continue
         c = translate(c, ox, oy)
         if c.buffer(-.95).is_empty:
             for u in getattr(c.buffer(-.33), 'geoms', [c.buffer(-.33)]): ax[1, j].fill(*np.array(u.exterior.coords).T, c='#222')
         else: ax[1, j].plot(*np.array(c.buffer(-.3).exterior.coords).T, c='#222', lw=1.3)
-plt.tight_layout(); plt.savefig(f'{D}/preview.png', dpi=75); sys.exit(bad)
+plt.tight_layout(); plt.savefig(f'{D}/preview.png', dpi=60); sys.exit(bad)

@@ -1,0 +1,90 @@
+partdown 3
+part "Week stencil, right page" {
+  material "PETG"
+  color "#2f7f86"
+  made by print(walls: 3, infill: 100)
+
+  param slot_w = 1.2 mm in 0.8..1.4 mm "Slot width, to suit your pen"
+  param thick = 1.2 mm in 0.8..2 mm "Thickness"
+  param sight_d = 2.4 mm in 2..3 mm "Dot sight holes"
+  param engrave_d = 0.5 mm in 0.3..0.6 mm "Depth of the words"
+
+  // why: every position follows the 5 mm spacing of the journal's dots
+  sketch plate_plan on xy { outline = rect(85 mm, 175 mm, center: [42.5 mm, 87.5 mm], corner: 4 mm) }
+  plate = extrude(plate_plan, thick)
+
+  // Put these over printed dots to line the stencil up
+  sights = hole(plate.top, at: [[5 mm, 5 mm], [80 mm, 5 mm], [5 mm, 170 mm], [80 mm, 170 mm]], d: sight_d)
+
+  // Frame for the dates, or one word for the week
+  sketch date_frame_plan on plate.top {
+    date_frame_1 = stroke([[8 mm, 165 mm], [32 mm, 165 mm]], width: slot_w)
+    date_frame_2 = stroke([[8 mm, 155 mm], [32 mm, 155 mm]], width: slot_w)
+    date_frame_3 = stroke([[5 mm, 157.5 mm], [5 mm, 162.5 mm]], width: slot_w)
+    date_frame_4 = stroke([[35 mm, 157.5 mm], [35 mm, 162.5 mm]], width: slot_w)
+  }
+  date_frame = cut(date_frame_plan)
+
+  // One line above each day, 40 mm apart
+  sketch day_rules_plan on plate.top {
+    day_rules_1 = stroke([[5 mm, 150 mm], [35 mm, 150 mm]], width: slot_w)
+    day_rules_2 = stroke([[5 mm, 110 mm], [35 mm, 110 mm]], width: slot_w)
+    day_rules_3 = stroke([[5 mm, 70 mm], [35 mm, 70 mm]], width: slot_w)
+    day_rules_4 = stroke([[5 mm, 30 mm], [35 mm, 30 mm]], width: slot_w)
+  }
+  day_rules = cut(day_rules_plan)
+
+  // Day letters. The star is for the whole week
+  sketch day_letters_plan on plate.top {
+    day_letters_1 = stroke([[14.6 mm, 146.5 mm], [7.1 mm, 146.5 mm], [7.1 mm, 137.5 mm]], width: slot_w) + stroke([[7.1 mm, 142.0 mm], [13.1 mm, 142.0 mm]], width: slot_w)
+    day_letters_2 = stroke([[13.73 mm, 105.38 mm], [12.85 mm, 106.07 mm], [11.65 mm, 106.45 mm], [10.35 mm, 106.45 mm], [9.15 mm, 106.07 mm], [8.27 mm, 105.38 mm], [7.87 mm, 104.49 mm], [8.0 mm, 103.55 mm], [8.66 mm, 102.74 mm], [9.72 mm, 102.19 mm], [11.0 mm, 102.0 mm], [12.34 mm, 101.81 mm], [13.45 mm, 101.26 mm], [14.14 mm, 100.45 mm], [14.28 mm, 99.51 mm], [13.86 mm, 98.62 mm], [12.94 mm, 97.93 mm], [11.69 mm, 97.55 mm], [10.31 mm, 97.55 mm], [9.06 mm, 97.93 mm], [8.14 mm, 98.62 mm]], width: slot_w)
+    day_letters_3 = stroke([[13.73 mm, 65.38 mm], [12.85 mm, 66.07 mm], [11.65 mm, 66.45 mm], [10.35 mm, 66.45 mm], [9.15 mm, 66.07 mm], [8.27 mm, 65.38 mm], [7.87 mm, 64.49 mm], [8.0 mm, 63.55 mm], [8.66 mm, 62.74 mm], [9.72 mm, 62.19 mm], [11.0 mm, 62.0 mm], [12.34 mm, 61.81 mm], [13.45 mm, 61.26 mm], [14.14 mm, 60.45 mm], [14.28 mm, 59.51 mm], [13.86 mm, 58.62 mm], [12.94 mm, 57.93 mm], [11.69 mm, 57.55 mm], [10.31 mm, 57.55 mm], [9.06 mm, 57.93 mm], [8.14 mm, 58.62 mm]], width: slot_w)
+    day_letters_4 = polygon([[11.0 mm, 26.4 mm], [12.47 mm, 23.02 mm], [16.14 mm, 22.67 mm], [13.38 mm, 20.23 mm], [14.17 mm, 16.63 mm], [11.0 mm, 18.5 mm], [7.83 mm, 16.63 mm], [8.62 mm, 20.23 mm], [5.86 mm, 22.67 mm], [9.53 mm, 23.02 mm]])
+  }
+  day_letters = cut(day_letters_plan)
+
+  // Five mood circles a day
+  sketch mood_scale_plan on plate.top {
+    mood_scale_1 = circle(d: 3.4 mm, center: [7.5 mm, 132.5 mm])
+    mood_scale_2 = circle(d: 3.4 mm, center: [12.5 mm, 132.5 mm])
+    mood_scale_3 = circle(d: 3.4 mm, center: [17.5 mm, 132.5 mm])
+    mood_scale_4 = circle(d: 3.4 mm, center: [22.5 mm, 132.5 mm])
+    mood_scale_5 = circle(d: 3.4 mm, center: [27.5 mm, 132.5 mm])
+    mood_scale_6 = circle(d: 3.4 mm, center: [7.5 mm, 92.5 mm])
+    mood_scale_7 = circle(d: 3.4 mm, center: [12.5 mm, 92.5 mm])
+    mood_scale_8 = circle(d: 3.4 mm, center: [17.5 mm, 92.5 mm])
+    mood_scale_9 = circle(d: 3.4 mm, center: [22.5 mm, 92.5 mm])
+    mood_scale_10 = circle(d: 3.4 mm, center: [27.5 mm, 92.5 mm])
+    mood_scale_11 = circle(d: 3.4 mm, center: [7.5 mm, 52.5 mm])
+    mood_scale_12 = circle(d: 3.4 mm, center: [12.5 mm, 52.5 mm])
+    mood_scale_13 = circle(d: 3.4 mm, center: [17.5 mm, 52.5 mm])
+    mood_scale_14 = circle(d: 3.4 mm, center: [22.5 mm, 52.5 mm])
+    mood_scale_15 = circle(d: 3.4 mm, center: [27.5 mm, 52.5 mm])
+  }
+  mood_scale = cut(mood_scale_plan)
+
+  // Words to read, not trace. Sunk into the top so the pen slides over them
+  sketch words_plan on plate.top {
+    word_1 = text("IN A WORD", height: 4 mm, font: bold, at: [38 mm, 158 mm], align: left)
+    word_2 = text("WHAT WENT", height: 3.6 mm, font: bold, at: [38 mm, 144.4 mm], align: left)
+    word_3 = text("RIGHT?", height: 3.6 mm, font: bold, at: [38 mm, 139.0 mm], align: left)
+    word_4 = text("WHAT CAN I", height: 3.6 mm, font: bold, at: [38 mm, 131.0 mm], align: left)
+    word_5 = text("LET GO OF?", height: 3.6 mm, font: bold, at: [38 mm, 125.6 mm], align: left)
+    word_6 = text("A MOMENT", height: 3.6 mm, font: bold, at: [38 mm, 104.4 mm], align: left)
+    word_7 = text("TO KEEP", height: 3.6 mm, font: bold, at: [38 mm, 99.0 mm], align: left)
+    word_8 = text("WHO WAS I", height: 3.6 mm, font: bold, at: [38 mm, 91.0 mm], align: left)
+    word_9 = text("WITH?", height: 3.6 mm, font: bold, at: [38 mm, 85.6 mm], align: left)
+    word_10 = text("HOW AM I,", height: 3.6 mm, font: bold, at: [38 mm, 64.4 mm], align: left)
+    word_11 = text("REALLY?", height: 3.6 mm, font: bold, at: [38 mm, 59.0 mm], align: left)
+    word_12 = text("WHAT AM I", height: 3.6 mm, font: bold, at: [38 mm, 51.0 mm], align: left)
+    word_13 = text("GRATEFUL FOR?", height: 3.6 mm, font: bold, at: [38 mm, 45.6 mm], align: left)
+    word_14 = text("IF I REMEMBER", height: 3.6 mm, font: bold, at: [38 mm, 24.4 mm], align: left)
+    word_15 = text("ONE THING", height: 3.6 mm, font: bold, at: [38 mm, 19.0 mm], align: left)
+    word_16 = text("NEXT WEEK'S", height: 3.6 mm, font: bold, at: [38 mm, 11.0 mm], align: left)
+    word_17 = text("ONE THING", height: 3.6 mm, font: bold, at: [38 mm, 5.6 mm], align: left)
+  }
+  words = cut(words_plan, engrave_d)
+
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
