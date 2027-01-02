@@ -1,0 +1,37 @@
+partdown 3
+part "Stencil tray" {
+  material "PETG"
+  color "#3b4046"
+  made by print(walls: 4, infill: 20)
+
+  param wall = 1.6 mm in 1.2..2.4 mm "Wall thickness"
+  param tall = 13.5 mm in 12..20 mm "Height. Raise it for a thick pen"
+
+  // why: 179 mm is the longest that still fits a 180 mm printer, with 0.4 mm of room at each end of the stencils
+  sketch outer_plan on xy { outline = rect(151.4 mm, 179 mm, center: [75.7 mm, 89.5 mm], corner: 5 mm) }
+  body = extrude(outer_plan, tall)
+
+  // Top layer: Month and Quiet lie across both lower pockets
+  sketch upper_plan on body.top { upper = rect(133.6 mm, 175.8 mm, center: [68.4 mm, 89.5 mm], corner: 3 mm) }
+  upper_pocket = cut(upper_plan, tall - 6.8 mm)
+
+  // Bottom layer: the four 85 mm stencils, the Bookmark, and a small space for clips
+  sketch lower_plan on body.top {
+    stack = rect(86 mm, 175.8 mm, center: [44.6 mm, 89.5 mm], corner: 3 mm)
+    bookmark = rect(46 mm, 161 mm, center: [112.2 mm, 82.1 mm], corner: 3 mm)
+    clips = rect(46 mm, 13.2 mm, center: [112.2 mm, 170.8 mm], corner: 3 mm)
+    pen = rect(13 mm, 175.8 mm, center: [143.3 mm, 89.5 mm], corner: 3 mm)
+  }
+  lower_pockets = cut(lower_plan, tall - 2 mm)
+
+  // Finger gaps, so you can lift things out from underneath
+  sketch finger_plan on body.top {
+    stack_gap = circle(d: 30 mm, center: [44.6 mm, 0])
+    bookmark_gap = circle(d: 26 mm, center: [112.2 mm, 0])
+    pen_gap = circle(d: 22 mm, center: [151.4 mm, 89.5 mm])
+  }
+  finger_gaps = cut(finger_plan)
+
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame corner = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
